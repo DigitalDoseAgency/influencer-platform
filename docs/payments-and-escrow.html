@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 05: Final Pricing & Escrow Settlement | Influencer DD-Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', themeVariables: { primaryColor: '#06b6d4', primaryTextColor: '#083344', lineColor: '#0891b2' } });
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen antialiased selection:bg-cyan-500 selection:text-white">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="flex items-center space-x-2 text-slate-400 hover:text-white transition-colors mr-2">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+          <span class="text-xs font-semibold uppercase tracking-wider hidden sm:inline">Hub</span>
+        </a>
+        <div class="w-8 h-8 rounded-lg bg-cyan-600 flex items-center justify-center text-white font-bold text-sm">
+          05
+        </div>
+        <div>
+          <span class="text-base font-bold text-white tracking-tight">Final Pricing & Escrow</span>
+          <span class="ml-2 px-2 py-0.5 text-[10px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-full">Financial Settlement</span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <a href="#professional-docs" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors">Professional View</a>
+        <a href="#technical-docs" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-cyan-600/30 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-600 hover:text-white transition-all">Technical Specs</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- In-Page Sidebar Navigation -->
+      <aside class="lg:col-span-3 hidden lg:block">
+        <div class="sticky top-24 space-y-6">
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Module Index</h4>
+            <nav class="space-y-1.5 text-xs">
+              <a href="#professional-docs" class="block py-1 text-slate-300 hover:text-cyan-400 font-medium">1. Professional Overview</a>
+              <a href="#pricing-modal" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">1.1 Final Price Modal Workflow</a>
+              <a href="#escrow-model" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">1.2 Escrow Security Architecture</a>
+              <a href="#financial-ledgers" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">1.3 Earnings & Expense Dashboards</a>
+              
+              <div class="pt-2 border-t border-slate-800"></div>
+              <a href="#technical-docs" class="block py-1 text-cyan-400 hover:text-cyan-300 font-semibold">2. Technical Specification</a>
+              <a href="#settlement-diagram" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.1 Sequence Architecture</a>
+              <a href="#payment-state-machine" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.2 Payment State Machine</a>
+              <a href="#controller-internals" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.3 Settlement Controller Methods</a>
+              <a href="#api-endpoints" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.4 REST API Specifications</a>
+            </nav>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400">
+            <p class="font-semibold text-slate-300 mb-1"><i class="fa-solid fa-code text-cyan-400 mr-1"></i> Controller Source</p>
+            <p class="font-mono text-[11px] text-slate-400 break-all">backend-js/src/controllers/collaboration.controller.js</p>
+            <p class="font-mono text-[11px] text-slate-400 break-all mt-1">frontend/src/components/collaborations/CompleteCollaborationModal.jsx</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-16">
+
+        <!-- SECTION 1: PROFESSIONAL DOCUMENTATION -->
+        <section id="professional-docs" class="space-y-8">
+          <div class="border-b border-slate-800 pb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold mb-3">
+              <i class="fa-solid fa-briefcase"></i> Part 1: Professional & Business Documentation
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Final Pricing Negotiation, Escrow Settlement & Payment Release
+            </h1>
+            <p class="mt-3 text-base text-slate-300 leading-relaxed">
+              Financial settlement on the Influencer DD-Platform provides unmatched commercial transparency. Brands and creators agree on initial contract rates (`agreedAmount`), adjust for performance bonuses upon completion (`finalAmount`), and release funds securely from escrow.
+            </p>
+          </div>
+
+          <!-- Feature Highlights Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div class="w-10 h-10 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">Agreed vs. Final Pricing</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Clear distinction between initial contract estimates and finalized payouts, allowing performance-based bonuses.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-shield-halved text-lg"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">Escrow Trust Framework</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Funds are held in protected escrow status (`in_escrow`) until deliverables are approved by the brand marketing team.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div class="w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-money-check-dollar text-lg"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">1-Click Payout Release</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Brands release payments directly to creator balances from the Payments dashboard with automated invoice timestamps.
+              </p>
+            </div>
+          </div>
+
+          <!-- Completion Modal Workflow -->
+          <div id="pricing-modal" class="space-y-4">
+            <h2 class="text-2xl font-bold text-white tracking-tight">1.1 Final Price Modal Workflow (`CompleteCollaborationModal`)</h2>
+            <div class="p-6 rounded-xl bg-slate-950 border border-slate-800 space-y-4 text-xs text-slate-300">
+              <p>When all deliverables are verified, the brand manager triggers the completion modal to finalize terms:</p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                  <h4 class="font-bold text-cyan-300 mb-1">1. Contract Baseline</h4>
+                  <p class="text-slate-400">Displays initial <code class="text-white">agreedAmount</code> established during proposal acceptance.</p>
+                </div>
+
+                <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                  <h4 class="font-bold text-emerald-300 mb-1">2. Final Price Input</h4>
+                  <p class="text-slate-400">Brand inputs <code class="text-white">finalAmount</code> (can match agreed amount or include bonus compensation).</p>
+                </div>
+
+                <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                  <h4 class="font-bold text-indigo-300 mb-1">3. Completion Remarks</h4>
+                  <p class="text-slate-400">Brand attaches optional feedback notes (<code class="text-white">completionNotes</code>) detailing performance feedback.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Escrow Framework -->
+          <div id="escrow-model" class="space-y-4">
+            <h2 class="text-2xl font-bold text-white tracking-tight">1.2 Escrow Security & Dispute Protection</h2>
+            <p class="text-sm text-slate-300">
+              The financial pipeline guarantees that creators never produce content without escrow security, and brands never release payouts without deliverable verification:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <span class="text-amber-400 font-bold block mb-1">Phase 1: Escrow Lock</span>
+                <p class="text-slate-400">Campaign budget is earmarked; collaboration marked <code class="text-amber-300">in_escrow</code>.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <span class="text-cyan-400 font-bold block mb-1">Phase 2: Term Finalization</span>
+                <p class="text-slate-400">Collaboration completed; final payout number locked into immutable ledger record.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <span class="text-emerald-400 font-bold block mb-1">Phase 3: Fund Release</span>
+                <p class="text-slate-400">Brand clicks "Release Payment"; status updates to <code class="text-emerald-300">released</code> / <code class="text-emerald-300">paid</code> with timestamp.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboards -->
+          <div id="financial-ledgers" class="space-y-4">
+            <h2 class="text-2xl font-bold text-white tracking-tight">1.3 Creator Earnings & Brand Spend Dashboards</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60">
+                <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                  <i class="fa-solid fa-wallet text-emerald-400"></i> Influencer Earnings View (`/influencer/payments`)
+                </h4>
+                <ul class="space-y-1.5 text-slate-400">
+                  <li>• Total Lifetime Earnings (Sum of <code class="text-emerald-300">finalAmount</code> on paid deals).</li>
+                  <li>• Funds in Escrow (Pending deliverable completion).</li>
+                  <li>• Detailed deal-by-deal breakdown with brand names and timestamps.</li>
+                </ul>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60">
+                <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                  <i class="fa-solid fa-receipt text-cyan-400"></i> Brand Spend Ledger (`/brand/payments`)
+                </h4>
+                <ul class="space-y-1.5 text-slate-400">
+                  <li>• Total Budget Committed & Spent.</li>
+                  <li>• Active Escrow Balances awaiting release.</li>
+                  <li>• Instant "Release Payment" CTA buttons on completed deals.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: TECHNICAL SPECIFICATION -->
+        <section id="technical-docs" class="space-y-10 pt-10 border-t border-slate-800">
+          <div class="border-b border-slate-800 pb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold mb-3">
+              <i class="fa-solid fa-terminal"></i> Part 2: Technical & Developer Specification
+            </div>
+            <h2 class="text-3xl font-extrabold text-white tracking-tight">
+              Payment State Machines, Controllers & REST APIs
+            </h2>
+            <p class="mt-3 text-base text-slate-300 leading-relaxed">
+              Technical specification of payment transitions, price mutation controllers, and transaction security validation.
+            </p>
+          </div>
+
+          <!-- Sequence Diagram -->
+          <div id="settlement-diagram" class="space-y-4">
+            <h3 class="text-xl font-bold text-white">2.1 Final Pricing & Payment Release Sequence Diagram</h3>
+            <div class="p-6 rounded-2xl bg-slate-950 border border-slate-800 overflow-x-auto">
+              <div class="mermaid flex justify-center text-center">
+sequenceDiagram
+    autonumber
+    actor Brand as Brand Manager (Frontend)
+    participant CollabRouter as /api/v1/collaborations
+    participant Controller as collaboration.controller.js
+    participant CollabModel as MongoDB (Collaboration)
+    actor Influencer as Creator (Frontend)
+
+    Note over Brand,CollabModel: Step 1: Completion & Final Pricing
+    Brand->>CollabRouter: PATCH /:id/status (status: "completed", finalAmount: 40000, completionNotes: "Great job!")
+    CollabRouter->>Controller: updateCollaborationStatus()
+    Controller->>CollabModel: collaboration.status = "completed"
+    Controller->>CollabModel: collaboration.finalAmount = 40000, completedAt = Date.now()
+    CollabModel-->>Controller: Saved Record
+    Controller-->>Brand: HTTP 200 OK (Collaboration Completed)
+
+    Note over Brand,CollabModel: Step 2: Payment Release from Escrow
+    Brand->>CollabRouter: POST /:id/release-payment (JWT Authenticated)
+    CollabRouter->>Controller: releaseCollaborationPayment()
+    Controller->>CollabModel: Verify req.user._id == collaboration.brandId
+    Controller->>CollabModel: collaboration.paymentStatus = "released", paidAt = Date.now()
+    CollabModel-->>Controller: Payment Released
+    Controller-->>Brand: HTTP 200 OK (Payment Released)
+    Controller-->>Influencer: Balance Updated to Released
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment State Machine -->
+          <div id="payment-state-machine" class="space-y-4">
+            <h3 class="text-xl font-bold text-white">2.2 Payment Status State Machine</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950">
+              <table class="w-full text-left text-xs text-slate-300">
+                <thead class="bg-slate-800/80 text-slate-400 font-semibold uppercase border-b border-slate-700">
+                  <tr>
+                    <th class="px-5 py-3">paymentStatus</th>
+                    <th class="px-5 py-3">Initial Transition</th>
+                    <th class="px-5 py-3">Allowed Actor</th>
+                    <th class="px-5 py-3">Description</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                  <tr>
+                    <td class="px-5 py-3.5 font-bold text-slate-400">pending</td>
+                    <td class="px-5 py-3.5 text-slate-400">Collaboration Initialized</td>
+                    <td class="px-5 py-3.5 text-slate-400">System</td>
+                    <td class="px-5 py-3.5 text-slate-300">Awaiting initial escrow funding confirmation.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-bold text-amber-400">in_escrow</td>
+                    <td class="px-5 py-3.5 text-slate-300">Proposal Accepted</td>
+                    <td class="px-5 py-3.5 text-slate-300">System / Brand</td>
+                    <td class="px-5 py-3.5 text-slate-300">Funds safely locked in escrow while deliverable tasks are in progress.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-bold text-emerald-400">released</td>
+                    <td class="px-5 py-3.5 text-slate-300">Brand Releases Payout</td>
+                    <td class="px-5 py-3.5 text-emerald-400">Brand Partner / Admin</td>
+                    <td class="px-5 py-3.5 text-slate-300">Funds released to creator balance; <code class="text-emerald-300">paidAt</code> recorded.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-bold text-emerald-400">paid</td>
+                    <td class="px-5 py-3.5 text-slate-300">Direct Bank Settlement</td>
+                    <td class="px-5 py-3.5 text-slate-400">System / Admin</td>
+                    <td class="px-5 py-3.5 text-slate-300">Completed financial settlement.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-bold text-rose-400">refunded</td>
+                    <td class="px-5 py-3.5 text-slate-300">Cancelled / Disputed</td>
+                    <td class="px-5 py-3.5 text-rose-400">Admin</td>
+                    <td class="px-5 py-3.5 text-slate-300">Escrow returned to brand on cancelled collaborations.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Controller Deep Dive -->
+          <div id="controller-internals" class="space-y-4">
+            <h3 class="text-xl font-bold text-white">2.3 releaseCollaborationPayment Controller Logic</h3>
+            <p class="text-xs text-slate-400">Excerpt from <code class="text-cyan-300">backend-js/src/controllers/collaboration.controller.js</code>:</p>
+
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800">
+              <pre class="text-xs text-slate-300 leading-relaxed overflow-x-auto"><code>export const releaseCollaborationPayment = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?._id;
+
+    const collaboration = await Collaboration.findById(id);
+    if (!collaboration) return res.status(404).json({ message: "Collaboration not found" });
+
+    // Authorization: Must be brand partner or platform admin
+    if (collaboration.brandId.toString() !== userId.toString() && req.user?.role !== "admin") {
+      return res.status(403).json({ message: "Forbidden: Only the brand partner can release payment" });
+    }
+
+    collaboration.paymentStatus = "released";
+    collaboration.paidAt = new Date();
+    await collaboration.save();
+
+    const updatedCollab = await Collaboration.findById(id)
+      .populate("campaignId", "name category budget")
+      .populate("brandId", "name email")
+      .populate("influencerId", "name email");
+
+    return res.status(200).json({
+      success: true,
+      message: "Payment successfully released to creator",
+      data: updatedCollab,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+};</code></pre>
+            </div>
+          </div>
+
+          <!-- Complete REST API Reference -->
+          <div id="api-endpoints" class="space-y-6">
+            <h3 class="text-xl font-bold text-white">2.4 REST API Specifications</h3>
+
+            <!-- Endpoint 1: Update Collaboration Status & Final Price -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">PATCH</span>
+                  <span class="font-mono text-sm text-white">/api/v1/collaborations/:id/status</span>
+                </div>
+                <span class="text-xs text-indigo-400"><i class="fa-solid fa-lock text-[10px]"></i> Requires JWT (Brand)</span>
+              </div>
+              <p class="text-xs text-slate-300">Marks collaboration completed and sets finalized payout price and review notes.</p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+                <div>
+                  <span class="text-slate-400 block mb-1">Request Body (JSON):</span>
+                  <pre class="p-3 rounded bg-slate-900 text-slate-300 overflow-x-auto"><code>{
+  "status": "completed",
+  "finalAmount": 40000,
+  "completionNotes": "Excellent content quality. Added ₹5,000 bonus."
+}</code></pre>
+                </div>
+                <div>
+                  <span class="text-slate-400 block mb-1">Success Response (200 OK):</span>
+                  <pre class="p-3 rounded bg-slate-900 text-cyan-300 overflow-x-auto"><code>{
+  "success": true,
+  "message": "Collaboration status updated to 'completed' successfully",
+  "data": {
+    "_id": "67b2e88fa1c4e90015d88190",
+    "status": "completed",
+    "agreedAmount": 35000,
+    "finalAmount": 40000,
+    "completionNotes": "Excellent content quality. Added ₹5,000 bonus.",
+    "completedAt": "2026-08-18T10:56:00.000Z"
+  }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Endpoint 2: Release Payment -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">POST</span>
+                  <span class="font-mono text-sm text-white">/api/v1/collaborations/:id/release-payment</span>
+                </div>
+                <span class="text-xs text-indigo-400"><i class="fa-solid fa-lock text-[10px]"></i> Requires JWT (Brand)</span>
+              </div>
+              <p class="text-xs text-slate-300">Releases escrow payout funds to the influencer creator account.</p>
+              <pre class="p-3 rounded bg-slate-900 text-cyan-300 text-xs font-mono"><code>{
+  "success": true,
+  "message": "Payment successfully released to creator",
+  "data": {
+    "_id": "67b2e88fa1c4e90015d88190",
+    "paymentStatus": "released",
+    "paidAt": "2026-08-18T10:57:00.000Z"
+  }
+}</code></pre>
+            </div>
+
+            <!-- Endpoint 3: Overview Stats -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-sky-500/20 text-sky-400 border border-sky-500/30">GET</span>
+                  <span class="font-mono text-sm text-white">/api/v1/collaborations/stats/overview</span>
+                </div>
+                <span class="text-xs text-slate-400"><i class="fa-solid fa-lock text-[10px]"></i> Authenticated</span>
+              </div>
+              <p class="text-xs text-slate-300">Returns aggregated collaboration counts, active deals, total agreed, and total finalized amounts.</p>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer Navigation -->
+  <footer class="border-t border-slate-800 bg-slate-950 py-8 text-slate-400 text-xs mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <span class="font-bold text-white">Influencer DD-Platform Documentation</span> • Module 05
+      </div>
+      <div class="flex items-center space-x-6">
+        <a href="collaboration-workflow.html" class="hover:text-white">&larr; Prev: Module 04 (Collaborations)</a>
+        <a href="profile-and-discovery.html" class="text-cyan-400 hover:text-cyan-300 font-semibold">Next: Module 06 (Profiles & Media Kits) &rarr;</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

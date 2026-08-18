@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 02: Campaign Lifecycle & Marketplace | Influencer DD-Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', themeVariables: { primaryColor: '#10b981', primaryTextColor: '#064e3b', lineColor: '#059669' } });
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="flex items-center space-x-2 text-slate-400 hover:text-white transition-colors mr-2">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+          <span class="text-xs font-semibold uppercase tracking-wider hidden sm:inline">Hub</span>
+        </a>
+        <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-sm">
+          02
+        </div>
+        <div>
+          <span class="text-base font-bold text-white tracking-tight">Campaign Lifecycle</span>
+          <span class="ml-2 px-2 py-0.5 text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full">Discovery & Briefs</span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <a href="#professional-docs" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors">Professional View</a>
+        <a href="#technical-docs" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600 hover:text-white transition-all">Technical Specs</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- In-Page Sidebar Navigation -->
+      <aside class="lg:col-span-3 hidden lg:block">
+        <div class="sticky top-24 space-y-6">
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Module Index</h4>
+            <nav class="space-y-1.5 text-xs">
+              <a href="#professional-docs" class="block py-1 text-slate-300 hover:text-emerald-400 font-medium">1. Professional Overview</a>
+              <a href="#campaign-creation" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">1.1 Campaign Brief Builder</a>
+              <a href="#marketplace-discovery" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">1.2 Discovery Engine</a>
+              <a href="#status-lifecycle" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">1.3 Status State Machine</a>
+              
+              <div class="pt-2 border-t border-slate-800"></div>
+              <a href="#technical-docs" class="block py-1 text-emerald-400 hover:text-emerald-300 font-semibold">2. Technical Specification</a>
+              <a href="#campaign-flow" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.1 Architecture Diagram</a>
+              <a href="#campaign-schema" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.2 Mongoose Campaign Schema</a>
+              <a href="#controller-internals" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.3 Controller Query Engine</a>
+              <a href="#api-endpoints" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.4 REST API Specifications</a>
+            </nav>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400">
+            <p class="font-semibold text-slate-300 mb-1"><i class="fa-solid fa-code text-emerald-400 mr-1"></i> Controller Source</p>
+            <p class="font-mono text-[11px] text-slate-400 break-all">backend-js/src/controllers/campaign.controller.js</p>
+            <p class="font-mono text-[11px] text-slate-400 break-all mt-1">backend-js/src/models/campaign.model.js</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-16">
+
+        <!-- SECTION 1: PROFESSIONAL DOCUMENTATION -->
+        <section id="professional-docs" class="space-y-8">
+          <div class="border-b border-slate-800 pb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold mb-3">
+              <i class="fa-solid fa-briefcase"></i> Part 1: Professional & Business Documentation
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Campaign Lifecycle, Multi-Channel Briefs & Discovery Marketplace
+            </h1>
+            <p class="mt-3 text-base text-slate-300 leading-relaxed">
+              The Campaign Engine powers end-to-end influencer marketing initiatives. Brands can define hyper-targeted promotional requirements, establish financial brackets, and broadcast opportunities to verified creator networks across India and international markets.
+            </p>
+          </div>
+
+          <!-- Highlights -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-sliders text-lg"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">Multi-Format Specifications</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Supports Instagram Reels, YouTube Dedicated Reviews, TikTok Challenges, Story Sets, and Cross-Platform bundled deliverables.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div class="w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-magnifying-glass-chart text-lg"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">Marketplace Discovery</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Creators filter live campaigns by budget range, product category (Tech, Beauty, Fitness, Fashion), platform, and application deadline.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div class="w-10 h-10 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">Real-Time Application Tally</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Brands monitor application volume, pending reviews, accepted creator rosters, and allocated budget utilization in live dashboards.
+              </p>
+            </div>
+          </div>
+
+          <!-- Campaign Creation Breakdown -->
+          <div id="campaign-creation" class="space-y-4">
+            <h2 class="text-2xl font-bold text-white tracking-tight">1.1 Campaign Brief Builder Workflow</h2>
+            <div class="p-6 rounded-xl bg-slate-950 border border-slate-800 space-y-4 text-xs text-slate-300">
+              <p>When a Brand launches a campaign via <code class="text-emerald-300">/brand/create-campaign</code>, the wizard captures comprehensive operational requirements:</p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                  <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-bullseye text-emerald-400"></i> Core Demographics & Targets
+                  </h4>
+                  <ul class="space-y-1.5 text-slate-400">
+                    <li>• <strong>Campaign Name & Description:</strong> High-level goals & product specs.</li>
+                    <li>• <strong>Category Classification:</strong> Tech, Skincare, Fitness, Apparel, Food.</li>
+                    <li>• <strong>Target Audience Criteria:</strong> Age brackets, geographic focus, interests.</li>
+                  </ul>
+                </div>
+
+                <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                  <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-coins text-amber-400"></i> Commercials & Milestones
+                  </h4>
+                  <ul class="space-y-1.5 text-slate-400">
+                    <li>• <strong>Budget Range:</strong> Minimum and Maximum compensation brackets.</li>
+                    <li>• <strong>Deliverables List:</strong> Specific asset types (e.g., 2 Reels + 3 Stories).</li>
+                    <li>• <strong>Schedule:</strong> Application Deadline, Campaign Start & End Dates.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Marketplace Discovery -->
+          <div id="marketplace-discovery" class="space-y-4">
+            <h2 class="text-2xl font-bold text-white tracking-tight">1.2 Creator Discovery Marketplace Experience</h2>
+            <p class="text-sm text-slate-300">
+              Influencers explore opportunities via the authenticated discovery portal (<code class="text-emerald-300">/influencer/campaigns</code>) or the public homepage showcase:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <span class="text-emerald-400 font-bold block mb-1">01. Live Filter Bar</span>
+                <p class="text-slate-400">Instant multi-facet filtering by category (e.g. Fitness), platform (YouTube), and budget thresholds.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <span class="text-emerald-400 font-bold block mb-1">02. Brand Authenticity Card</span>
+                <p class="text-slate-400">Displays brand logo, company name, verification badge, and total budget pool.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <span class="text-emerald-400 font-bold block mb-1">03. 1-Click Pitch Modal</span>
+                <p class="text-slate-400">Influencers click "Apply Now" to attach custom pricing, sample links, and pitch rationale.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status State Machine -->
+          <div id="status-lifecycle" class="space-y-4">
+            <h2 class="text-2xl font-bold text-white tracking-tight">1.3 Campaign State Transitions</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950">
+              <table class="w-full text-left text-xs text-slate-300">
+                <thead class="bg-slate-800/80 text-slate-400 font-semibold uppercase border-b border-slate-700">
+                  <tr>
+                    <th class="px-5 py-3">Status</th>
+                    <th class="px-5 py-3">Visibility</th>
+                    <th class="px-5 py-3">Applications Permitted?</th>
+                    <th class="px-5 py-3">Description</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                  <tr>
+                    <td class="px-5 py-3.5 font-bold text-slate-400">draft</td>
+                    <td class="px-5 py-3.5 text-slate-400">Brand Only</td>
+                    <td class="px-5 py-3.5 text-rose-400">No</td>
+                    <td class="px-5 py-3.5 text-slate-300">Brief being composed by the brand; not visible in public marketplace.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-bold text-emerald-400">active</td>
+                    <td class="px-5 py-3.5 text-slate-300">Public & Marketplace</td>
+                    <td class="px-5 py-3.5 text-emerald-400">Yes</td>
+                    <td class="px-5 py-3.5 text-slate-300">Live for creator applications and proposal submissions.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-bold text-indigo-400">completed</td>
+                    <td class="px-5 py-3.5 text-slate-400">Public Archive</td>
+                    <td class="px-5 py-3.5 text-rose-400">No</td>
+                    <td class="px-5 py-3.5 text-slate-300">All deliverables fulfilled and final payouts settled.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-bold text-rose-400">cancelled</td>
+                    <td class="px-5 py-3.5 text-slate-400">Archived</td>
+                    <td class="px-5 py-3.5 text-rose-400">No</td>
+                    <td class="px-5 py-3.5 text-slate-300">Terminated early by brand or admin; unallocated funds released.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: TECHNICAL SPECIFICATION -->
+        <section id="technical-docs" class="space-y-10 pt-10 border-t border-slate-800">
+          <div class="border-b border-slate-800 pb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold mb-3">
+              <i class="fa-solid fa-terminal"></i> Part 2: Technical & Developer Specification
+            </div>
+            <h2 class="text-3xl font-extrabold text-white tracking-tight">
+              Mongoose Schemas, Dynamic Query Engine & REST APIs
+            </h2>
+            <p class="mt-3 text-base text-slate-300 leading-relaxed">
+              Complete data model specifications, population relationships, controller methods, and API schemas.
+            </p>
+          </div>
+
+          <!-- Architecture Flow -->
+          <div id="campaign-flow" class="space-y-4">
+            <h3 class="text-xl font-bold text-white">2.1 Campaign Creation & Application Ingestion Diagram</h3>
+            <div class="p-6 rounded-2xl bg-slate-950 border border-slate-800 overflow-x-auto">
+              <div class="mermaid flex justify-center text-center">
+sequenceDiagram
+    autonumber
+    actor Brand as Brand Manager
+    participant Router as /api/v1/campaign
+    participant Auth as verifyJWT Middleware
+    participant Controller as campaign.controller.js
+    participant DB as MongoDB (Campaigns)
+    actor Influencer as Influencer Creator
+
+    Brand->>Router: POST /create (Campaign Payload + JWT)
+    Router->>Auth: Validate JWT & Extract req.user._id
+    Auth->>Controller: createCampaign()
+    Controller->>DB: Campaign.create({ brandId: req.user._id, ...payload })
+    DB-->>Controller: Saved Campaign Record (_id)
+    Controller-->>Brand: HTTP 201 Created
+
+    Influencer->>Router: GET /active
+    Router->>Controller: getActiveCampaign()
+    Controller->>DB: Campaign.find({ status: "active" }).populate("brandId")
+    DB-->>Controller: Active Campaign Array with Enriched Brand Info
+    Controller-->>Influencer: HTTP 200 OK (JSON Feed)
+              </div>
+            </div>
+          </div>
+
+          <!-- Mongoose Campaign Schema -->
+          <div id="campaign-schema" class="space-y-4">
+            <h3 class="text-xl font-bold text-white">2.2 Mongoose Campaign Schema Specification</h3>
+            <p class="text-xs text-slate-400">File location: <code class="text-emerald-300">backend-js/src/models/campaign.model.js</code></p>
+
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800">
+              <pre class="text-xs text-emerald-400 leading-relaxed overflow-x-auto"><code>const campaignSchema = new Schema(
+  {
+    brandId: {
+      type: Schema.Types.ObjectId,
+      ref: "Users",
+      required: true,
+      index: true,
+    },
+    name: {
+      type: String,
+      required: [true, "Campaign name is required"],
+      trim: true,
+    },
+    description: {
+      type: String,
+      default: "",
+    },
+    category: {
+      type: String,
+      default: "General",
+      index: true,
+    },
+    budget: {
+      min: { type: Number, default: 0 },
+      max: { type: Number, default: 0 },
+    },
+    platforms: {
+      type: [String],
+      default: [], // e.g. ["Instagram", "YouTube", "TikTok"]
+    },
+    contentTypes: {
+      type: [String],
+      default: [], // e.g. ["Reels", "Post", "Story Set", "Dedicated Video"]
+    },
+    requirements: {
+      type: String,
+      default: "",
+    },
+    targetAudience: {
+      type: String,
+      default: "",
+    },
+    startDate: {
+      type: Date,
+      default: null,
+    },
+    endDate: {
+      type: Date,
+      default: null,
+    },
+    applicationDeadline: {
+      type: Date,
+      default: null,
+    },
+    status: {
+      type: String,
+      enum: ["draft", "active", "completed", "cancelled"],
+      default: "active",
+      index: true,
+    },
+    brandInfo: {
+      name: { type: String, default: "" },
+      logo: { type: String, default: "" },
+      website: { type: String, default: "" },
+    },
+    deliverables: {
+      type: Schema.Types.Mixed,
+      default: [],
+    },
+  },
+  { timestamps: true }
+);</code></pre>
+            </div>
+          </div>
+
+          <!-- Controller Query Engine -->
+          <div id="controller-internals" class="space-y-4">
+            <h3 class="text-xl font-bold text-white">2.3 Controller Methods & Query Optimization</h3>
+            <p class="text-xs text-slate-400">File location: <code class="text-emerald-300">backend-js/src/controllers/campaign.controller.js</code></p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <h4 class="font-bold text-emerald-300 mb-1">getCampaignById Enriched Fetch</h4>
+                <p class="text-slate-400 mb-2">Populates the brand profile, fetches all live applications with creator social stats, and retrieves all linked deliverable tasks in a single coordinated pipeline.</p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <h4 class="font-bold text-indigo-300 mb-1">getMyCampaigns Metrics Aggregation</h4>
+                <p class="text-slate-400 mb-2">Fetches all campaigns belonging to the authenticated brand, calculates total applicant count, accepted creator tally, and remaining budget allocation.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Complete REST API Reference -->
+          <div id="api-endpoints" class="space-y-6">
+            <h3 class="text-xl font-bold text-white">2.4 REST API Specifications</h3>
+
+            <!-- Endpoint 1: Create Campaign -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">POST</span>
+                  <span class="font-mono text-sm text-white">/api/v1/campaign/create</span>
+                </div>
+                <span class="text-xs text-amber-400"><i class="fa-solid fa-lock text-[10px]"></i> Requires JWT (Brand)</span>
+              </div>
+              <p class="text-xs text-slate-300">Creates a new campaign owned by the authenticated brand user.</p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+                <div>
+                  <span class="text-slate-400 block mb-1">Request Body (JSON):</span>
+                  <pre class="p-3 rounded bg-slate-900 text-slate-300 overflow-x-auto"><code>{
+  "name": "Summer Glow Skincare Launch",
+  "category": "Beauty",
+  "budget": { "min": 25000, "max": 75000 },
+  "platforms": ["Instagram", "YouTube"],
+  "contentTypes": ["Reels", "Story Set"],
+  "requirements": "Minimum 50k followers, skincare niche",
+  "applicationDeadline": "2026-09-15T00:00:00.000Z",
+  "status": "active"
+}</code></pre>
+                </div>
+                <div>
+                  <span class="text-slate-400 block mb-1">Success Response (201 Created):</span>
+                  <pre class="p-3 rounded bg-slate-900 text-emerald-300 overflow-x-auto"><code>{
+  "success": true,
+  "message": "Campaign created successfully",
+  "data": {
+    "_id": "67b2d88fa1c4e90013b8f102",
+    "name": "Summer Glow Skincare Launch",
+    "brandId": "67b2d5a1e2f49c0012a4b890",
+    "category": "Beauty",
+    "budget": { "min": 25000, "max": 75000 },
+    "status": "active",
+    "createdAt": "2026-08-18T10:50:00.000Z"
+  }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Endpoint 2: Get Active Campaigns -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-sky-500/20 text-sky-400 border border-sky-500/30">GET</span>
+                  <span class="font-mono text-sm text-white">/api/v1/campaign/active</span>
+                </div>
+                <span class="text-xs text-slate-400">Public Marketplace Feed</span>
+              </div>
+              <p class="text-xs text-slate-300">Retrieves all public campaigns with status <code class="text-emerald-300">active</code> along with populated brand logos and metadata.</p>
+              
+              <pre class="p-3 rounded bg-slate-900 text-emerald-300 text-xs font-mono overflow-x-auto"><code>{
+  "success": true,
+  "count": 12,
+  "data": [
+    {
+      "_id": "67b2d88fa1c4e90013b8f102",
+      "name": "Summer Glow Skincare Launch",
+      "category": "Beauty",
+      "budget": { "min": 25000, "max": 75000 },
+      "platforms": ["Instagram", "YouTube"],
+      "brandId": {
+        "_id": "67b2d5a1e2f49c0012a4b890",
+        "name": "Forest Essentials",
+        "profileImage": "https://res.cloudinary.com/demo/image/upload/forest.jpg"
+      },
+      "applicationDeadline": "2026-09-15T00:00:00.000Z"
+    }
+  ]
+}</code></pre>
+            </div>
+
+            <!-- Endpoint 3: Get Brand Campaigns -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-sky-500/20 text-sky-400 border border-sky-500/30">GET</span>
+                  <span class="font-mono text-sm text-white">/api/v1/campaign/my-campaigns</span>
+                </div>
+                <span class="text-xs text-amber-400"><i class="fa-solid fa-lock text-[10px]"></i> Requires JWT (Brand)</span>
+              </div>
+              <p class="text-xs text-slate-300">Returns all campaigns owned by the requesting brand with calculated applicant statistics.</p>
+            </div>
+
+            <!-- Endpoint 4: Get Single Campaign By ID -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-sky-500/20 text-sky-400 border border-sky-500/30">GET</span>
+                  <span class="font-mono text-sm text-white">/api/v1/campaign/:id</span>
+                </div>
+                <span class="text-xs text-slate-400">Public / Authenticated</span>
+              </div>
+              <p class="text-xs text-slate-300">Fetches detailed campaign overview, attached applications, and assigned deliverable tasks.</p>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer Navigation -->
+  <footer class="border-t border-slate-800 bg-slate-950 py-8 text-slate-400 text-xs mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <span class="font-bold text-white">Influencer DD-Platform Documentation</span> • Module 02
+      </div>
+      <div class="flex items-center space-x-6">
+        <a href="auth-and-rbac.html" class="hover:text-white">&larr; Prev: Module 01 (Auth)</a>
+        <a href="application-management.html" class="text-emerald-400 hover:text-emerald-300 font-semibold">Next: Module 03 (Applications) &rarr;</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

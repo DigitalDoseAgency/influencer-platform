@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Influencer DD-Platform | Master Documentation Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', themeVariables: { primaryColor: '#4f46e5', primaryTextColor: '#1e1b4b', lineColor: '#6366f1' } });
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="flex items-center space-x-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-violet-500 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-brand-500/25 group-hover:scale-105 transition-transform">
+            DD
+          </div>
+          <div>
+            <span class="text-lg font-bold text-white tracking-tight flex items-center gap-2">
+              Influencer DD-Platform
+              <span class="px-2 py-0.5 text-xs font-semibold bg-brand-500/20 text-brand-300 border border-brand-500/30 rounded-full">v1.0.0</span>
+            </span>
+            <p class="text-xs text-slate-400">Enterprise Creator Marketplace</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="hidden md:flex items-center space-x-6">
+        <a href="#executive-overview" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Overview</a>
+        <a href="#feature-modules" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Features</a>
+        <a href="#technical-architecture" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Architecture</a>
+        <a href="#api-matrix" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">API Directory</a>
+        <div class="h-4 w-px bg-slate-700"></div>
+        <a href="https://github.com" target="_blank" class="text-slate-400 hover:text-white transition-colors text-lg">
+          <i class="fa-brands fa-github"></i>
+        </a>
+      </div>
+
+      <!-- Mobile menu button -->
+      <div class="md:hidden flex items-center">
+        <button id="mobileMenuBtn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden bg-slate-900 border-b border-slate-800 px-4 pt-2 pb-6 space-y-3">
+      <a href="#executive-overview" class="block py-2 text-slate-300 hover:text-white font-medium">Overview</a>
+      <a href="#feature-modules" class="block py-2 text-slate-300 hover:text-white font-medium">Feature Modules</a>
+      <a href="#technical-architecture" class="block py-2 text-slate-300 hover:text-white font-medium">Architecture</a>
+      <a href="#api-matrix" class="block py-2 text-slate-300 hover:text-white font-medium">API Directory</a>
+      <div class="pt-2 border-t border-slate-800 flex flex-col space-y-2">
+        <a href="auth-and-rbac.html" class="text-sm text-brand-400">1. Authentication & RBAC</a>
+        <a href="campaign-management.html" class="text-sm text-brand-400">2. Campaign Management</a>
+        <a href="application-management.html" class="text-sm text-brand-400">3. Applications & Proposals</a>
+        <a href="collaboration-workflow.html" class="text-sm text-brand-400">4. Collaborations & Tasks</a>
+        <a href="payments-and-escrow.html" class="text-sm text-brand-400">5. Final Pricing & Escrow</a>
+        <a href="profile-and-discovery.html" class="text-sm text-brand-400">6. Profiles & Media Kits</a>
+        <a href="admin-governance.html" class="text-sm text-brand-400">7. Admin Governance</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden pt-12 pb-20 border-b border-slate-800 bg-gradient-to-b from-slate-900 via-slate-900/90 to-slate-950">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(99,102,241,0.2),rgba(255,255,255,0))]"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-400 text-xs font-semibold mb-6">
+          <i class="fa-solid fa-book-bookmark"></i> Complete Technical & Professional Specification
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
+          Influencer DD-Platform <br>
+          <span class="bg-clip-text text-transparent bg-gradient-to-r from-brand-400 via-indigo-300 to-violet-400">
+            System & Architecture Docs
+          </span>
+        </h1>
+        <p class="mt-6 text-lg text-slate-300 leading-relaxed">
+          Comprehensive dual-tier documentation covering business value workflows, persona interactions, REST API specifications, Mongoose schemas, and production deployment parameters.
+        </p>
+        <div class="mt-8 flex flex-wrap justify-center gap-4">
+          <a href="#feature-modules" class="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold shadow-lg shadow-brand-600/30 transition-all flex items-center gap-2">
+            <i class="fa-solid fa-layer-group"></i> Explore Feature Modules
+          </a>
+          <a href="#technical-architecture" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700 transition-all flex items-center gap-2">
+            <i class="fa-solid fa-microchip"></i> System Architecture
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Stats / Highlights -->
+  <section class="bg-slate-950/60 py-10 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800/80">
+          <p class="text-3xl font-bold text-white font-heading">3 User Roles</p>
+          <p class="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Admin • Brand • Influencer</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800/80">
+          <p class="text-3xl font-bold text-brand-400 font-heading">6 Controllers</p>
+          <p class="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Express 5 REST Endpoints</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800/80">
+          <p class="text-3xl font-bold text-emerald-400 font-heading">7 Data Models</p>
+          <p class="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Mongoose ODM Schemas</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800/80">
+          <p class="text-3xl font-bold text-violet-400 font-heading">100% Verified</p>
+          <p class="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Audited from Codebase</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature Modules Grid -->
+  <section id="feature-modules" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-3xl mx-auto mb-14">
+      <h2 class="text-3xl font-bold text-white tracking-tight">Documentation Modules</h2>
+      <p class="mt-3 text-slate-400">Select any module below for deep-dive professional workflows and complete technical API specifications.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Module 1: Auth & RBAC -->
+      <a href="auth-and-rbac.html" class="group block p-6 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-brand-500/50 transition-all duration-200 hover:-translate-y-1 shadow-lg hover:shadow-brand-500/10">
+        <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-indigo-400 uppercase tracking-wider">Module 01</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300">Auth / JWT</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mt-2 group-hover:text-brand-300 transition-colors">Authentication & RBAC</h3>
+        <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+          JWT cookie authentication, bcrypt hashing, automated role profile provisioning, and granular route authorization middleware.
+        </p>
+        <div class="mt-4 pt-4 border-t border-slate-700/60 flex items-center text-xs font-semibold text-brand-400 gap-1">
+          <span>Read Documentation</span>
+          <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+        </div>
+      </a>
+
+      <!-- Module 2: Campaign Management -->
+      <a href="campaign-management.html" class="group block p-6 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-brand-500/50 transition-all duration-200 hover:-translate-y-1 shadow-lg hover:shadow-brand-500/10">
+        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+          <i class="fa-solid fa-bullhorn"></i>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Module 02</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300">Campaigns</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mt-2 group-hover:text-emerald-300 transition-colors">Campaign Lifecycle</h3>
+        <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+          Multi-channel campaign builder, budget brackets, category filters, target audience criteria, and public discovery engine.
+        </p>
+        <div class="mt-4 pt-4 border-t border-slate-700/60 flex items-center text-xs font-semibold text-emerald-400 gap-1">
+          <span>Read Documentation</span>
+          <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+        </div>
+      </a>
+
+      <!-- Module 3: Applications -->
+      <a href="application-management.html" class="group block p-6 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-brand-500/50 transition-all duration-200 hover:-translate-y-1 shadow-lg hover:shadow-brand-500/10">
+        <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+          <i class="fa-solid fa-file-signature"></i>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-amber-400 uppercase tracking-wider">Module 03</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300">Proposals</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mt-2 group-hover:text-amber-300 transition-colors">Applications & Pitches</h3>
+        <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+          Influencer pitch submission with custom pricing, deliverable proposals, portfolio links, and brand triage workflows.
+        </p>
+        <div class="mt-4 pt-4 border-t border-slate-700/60 flex items-center text-xs font-semibold text-amber-400 gap-1">
+          <span>Read Documentation</span>
+          <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+        </div>
+      </a>
+
+      <!-- Module 4: Collaborations & Tasks -->
+      <a href="collaboration-workflow.html" class="group block p-6 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-brand-500/50 transition-all duration-200 hover:-translate-y-1 shadow-lg hover:shadow-brand-500/10">
+        <div class="w-12 h-12 rounded-xl bg-violet-500/10 text-violet-400 border border-violet-500/20 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+          <i class="fa-solid fa-handshake"></i>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-violet-400 uppercase tracking-wider">Module 04</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300">Tasks / Collabs</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mt-2 group-hover:text-violet-300 transition-colors">Collaborations & Tasks</h3>
+        <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+          Deal execution, multi-platform deliverable URLs (Instagram, YT, TikTok), proof submission, review & revision loops.
+        </p>
+        <div class="mt-4 pt-4 border-t border-slate-700/60 flex items-center text-xs font-semibold text-violet-400 gap-1">
+          <span>Read Documentation</span>
+          <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+        </div>
+      </a>
+
+      <!-- Module 5: Payments & Escrow -->
+      <a href="payments-and-escrow.html" class="group block p-6 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-brand-500/50 transition-all duration-200 hover:-translate-y-1 shadow-lg hover:shadow-brand-500/10">
+        <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+          <i class="fa-solid fa-receipt"></i>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">Module 05</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300">Escrow & Payout</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mt-2 group-hover:text-cyan-300 transition-colors">Final Pricing & Escrow</h3>
+        <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+          Completion price negotiation modal, agreed vs finalized amounts, bonus notes, escrow security, and one-click payment release.
+        </p>
+        <div class="mt-4 pt-4 border-t border-slate-700/60 flex items-center text-xs font-semibold text-cyan-400 gap-1">
+          <span>Read Documentation</span>
+          <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+        </div>
+      </a>
+
+      <!-- Module 6: Profiles & Media Kits -->
+      <a href="profile-and-discovery.html" class="group block p-6 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-brand-500/50 transition-all duration-200 hover:-translate-y-1 shadow-lg hover:shadow-brand-500/10">
+        <div class="w-12 h-12 rounded-xl bg-pink-500/10 text-pink-400 border border-pink-500/20 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+          <i class="fa-solid fa-address-card"></i>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-pink-400 uppercase tracking-wider">Module 06</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300">Media Kits</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mt-2 group-hover:text-pink-300 transition-colors">Profiles & Media Kits</h3>
+        <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+          Dynamic creator media kits with live social stats (Instagram, YouTube, TikTok), brand profiles, and Cloudinary media upload.
+        </p>
+        <div class="mt-4 pt-4 border-t border-slate-700/60 flex items-center text-xs font-semibold text-pink-400 gap-1">
+          <span>Read Documentation</span>
+          <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+        </div>
+      </a>
+
+      <!-- Module 7: Admin Governance -->
+      <a href="admin-governance.html" class="group block p-6 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-brand-500/50 transition-all duration-200 hover:-translate-y-1 shadow-lg hover:shadow-brand-500/10 lg:col-span-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center text-xl flex-shrink-0 group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-rose-400 uppercase tracking-wider">Module 07</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300">Super Admin</span>
+              </div>
+              <h3 class="text-xl font-bold text-white mt-1 group-hover:text-rose-300 transition-colors">Admin Governance & Platform Oversight</h3>
+              <p class="text-sm text-slate-400 mt-1 max-w-3xl">
+                Super Admin command center, platform verification pipelines, brand and creator audits, dispute oversight, and system-wide financial analytics.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center text-xs font-semibold text-rose-400 gap-1 whitespace-nowrap">
+            <span>Read Documentation</span>
+            <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- Technical Architecture & Core Lifecycle Section -->
+  <section id="technical-architecture" class="py-16 bg-slate-950 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-400 text-xs font-semibold mb-3">
+          <i class="fa-solid fa-diagram-project"></i> Architecture Blueprint
+        </div>
+        <h2 class="text-3xl font-bold text-white tracking-tight">Full-Stack Technical Architecture</h2>
+        <p class="mt-3 text-slate-400">High-level interaction between the React 19 Frontend, Node.js/Express API Gateway, and MongoDB Database Engine.</p>
+      </div>
+
+      <!-- Architecture Diagram Card -->
+      <div class="p-8 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl mb-12 overflow-x-auto">
+        <div class="mermaid flex justify-center text-center">
+graph TD
+    subgraph Client_Layer ["Client Layer (React 19 + Vite + Tailwind + AntD)"]
+        UI_Brand["Brand Portal (/brand/*)"]
+        UI_Inf["Influencer Portal (/influencer/*)"]
+        UI_Admin["Admin Governance (/admin/*)"]
+        State_Zustand["Zustand Auth Store (useAuthStore)"]
+        Axios_Client["Axios HTTP Client (withCredentials: true)"]
+    end
+
+    subgraph API_Gateway ["Node.js / Express 5 API Gateway"]
+        Auth_MW["Auth Middleware (verifyJWT / verifyAdminJWT)"]
+        Multer_MW["Multer Local Uploads Storage"]
+        Cloudinary_SDK["Cloudinary Cloud CDN"]
+        
+        Router_Auth["/api/v1/auth"]
+        Router_Campaign["/api/v1/campaign"]
+        Router_Collab["/api/v1/collaborations"]
+        Router_Tasks["/api/v1/influencer-tasks"]
+        Router_Inf["/api/v1/influencer"]
+        Router_Brand["/api/v1/brand"]
+    end
+
+    subgraph Database_Layer ["MongoDB Database & Mongoose ODM"]
+        Model_User[("User Schema")]
+        Model_BrandProfile[("BrandProfile Schema")]
+        Model_InfProfile[("InfluencerProfile Schema")]
+        Model_Campaign[("Campaign Schema")]
+        Model_Application[("CampaignApplication Schema")]
+        Model_Collab[("Collaboration Schema")]
+        Model_Task[("InfluencerTask Schema")]
+    end
+
+    UI_Brand --> Axios_Client
+    UI_Inf --> Axios_Client
+    UI_Admin --> Axios_Client
+    Axios_Client --> Auth_MW
+    Auth_MW --> Router_Auth
+    Auth_MW --> Router_Campaign
+    Auth_MW --> Router_Collab
+    Auth_MW --> Router_Tasks
+    Auth_MW --> Router_Inf
+    Auth_MW --> Router_Brand
+
+    Router_Brand --> Multer_MW --> Cloudinary_SDK
+    Router_Inf --> Multer_MW --> Cloudinary_SDK
+
+    Router_Auth --> Model_User
+    Router_Auth --> Model_BrandProfile
+    Router_Auth --> Model_InfProfile
+    Router_Campaign --> Model_Campaign
+    Router_Campaign --> Model_Application
+    Router_Collab --> Model_Collab
+    Router_Tasks --> Model_Task
+        </div>
+      </div>
+
+      <!-- Technology Stack Specs -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="p-6 rounded-xl bg-slate-900/60 border border-slate-800">
+          <div class="flex items-center space-x-3 mb-4">
+            <i class="fa-brands fa-react text-cyan-400 text-2xl"></i>
+            <h3 class="text-lg font-bold text-white">Frontend Stack</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-300">
+            <li class="flex items-center justify-between"><span class="text-slate-400">Framework:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">React 19 + Vite</span></li>
+            <li class="flex items-center justify-between"><span class="text-slate-400">Routing:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">React Router 7</span></li>
+            <li class="flex items-center justify-between"><span class="text-slate-400">Styling:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">Tailwind CSS + AntD</span></li>
+            <li class="flex items-center justify-between"><span class="text-slate-400">State:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">Zustand</span></li>
+            <li class="flex items-center justify-between"><span class="text-slate-400">HTTP:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">Axios (Cookies)</span></li>
+          </ul>
+        </div>
+
+        <div class="p-6 rounded-xl bg-slate-900/60 border border-slate-800">
+          <div class="flex items-center space-x-3 mb-4">
+            <i class="fa-brands fa-node text-emerald-400 text-2xl"></i>
+            <h3 class="text-lg font-bold text-white">Backend Stack</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-300">
+            <li class="flex items-center justify-between"><span class="text-slate-400">Runtime:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">Node.js (ES Modules)</span></li>
+            <li class="flex items-center justify-between"><span class="text-slate-400">Framework:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">Express.js 5</span></li>
+            <li class="flex items-center justify-between"><span class="text-slate-400">Security:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">JWT + Bcrypt</span></li>
+            <li class="flex items-center justify-between"><span class="text-slate-400">Uploads:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">Multer + Cloudinary</span></li>
+            <li class="flex items-center justify-between"><span class="text-slate-400">Cookies:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">cookie-parser</span></li>
+          </ul>
+        </div>
+
+        <div class="p-6 rounded-xl bg-slate-900/60 border border-slate-800">
+          <div class="flex items-center space-x-3 mb-4">
+            <i class="fa-solid fa-database text-amber-400 text-2xl"></i>
+            <h3 class="text-lg font-bold text-white">Database & Persistence</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-300">
+            <li class="flex items-center justify-between"><span class="text-slate-400">Database:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">MongoDB</span></li>
+            <li class="flex items-center justify-between"><span class="text-slate-400">ODM:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">Mongoose 8</span></li>
+            <li class="flex items-center justify-between"><span class="text-slate-400">Indexing:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">Email / Foreign Keys</span></li>
+            <li class="flex items-center justify-between"><span class="text-slate-400">Seeder:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">Automated Seed Script</span></li>
+            <li class="flex items-center justify-between"><span class="text-slate-400">CDN:</span> <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded">Cloudinary Media URL</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Complete API Directory Matrix -->
+  <section id="api-matrix" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-3xl mx-auto mb-10">
+      <h2 class="text-3xl font-bold text-white tracking-tight">API Endpoint Directory</h2>
+      <p class="mt-3 text-slate-400">Quick routing map across all platform controllers with direct references to their full specifications.</p>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60 shadow-xl">
+      <table class="w-full text-left text-sm text-slate-300">
+        <thead class="bg-slate-800 text-xs uppercase text-slate-400 border-b border-slate-700">
+          <tr>
+            <th class="px-6 py-4 font-semibold">HTTP Method</th>
+            <th class="px-6 py-4 font-semibold">Route Pattern</th>
+            <th class="px-6 py-4 font-semibold">Access Level</th>
+            <th class="px-6 py-4 font-semibold">Target Controller Function</th>
+            <th class="px-6 py-4 font-semibold">Module</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800">
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-bold rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">POST</span></td>
+            <td class="px-6 py-3.5 font-mono text-xs text-white">/api/v1/auth/register</td>
+            <td class="px-6 py-3.5 text-xs text-slate-400">Public</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-indigo-300">registerUser</td>
+            <td class="px-6 py-3.5"><a href="auth-and-rbac.html" class="text-xs text-brand-400 hover:underline">Module 1 &rarr;</a></td>
+          </tr>
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-bold rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">POST</span></td>
+            <td class="px-6 py-3.5 font-mono text-xs text-white">/api/v1/auth/login</td>
+            <td class="px-6 py-3.5 text-xs text-slate-400">Public</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-indigo-300">loginUser</td>
+            <td class="px-6 py-3.5"><a href="auth-and-rbac.html" class="text-xs text-brand-400 hover:underline">Module 1 &rarr;</a></td>
+          </tr>
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-bold rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">GET</span></td>
+            <td class="px-6 py-3.5 font-mono text-xs text-white">/api/v1/campaign</td>
+            <td class="px-6 py-3.5 text-xs text-slate-400">Public / Auth</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-indigo-300">getAllCampaigns</td>
+            <td class="px-6 py-3.5"><a href="campaign-management.html" class="text-xs text-brand-400 hover:underline">Module 2 &rarr;</a></td>
+          </tr>
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-bold rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">POST</span></td>
+            <td class="px-6 py-3.5 font-mono text-xs text-white">/api/v1/campaign/create</td>
+            <td class="px-6 py-3.5 text-xs text-amber-400">Brand / JWT</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-indigo-300">createCampaign</td>
+            <td class="px-6 py-3.5"><a href="campaign-management.html" class="text-xs text-brand-400 hover:underline">Module 2 &rarr;</a></td>
+          </tr>
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-bold rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">POST</span></td>
+            <td class="px-6 py-3.5 font-mono text-xs text-white">/api/v1/campaign/:id/apply</td>
+            <td class="px-6 py-3.5 text-xs text-violet-400">Influencer / JWT</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-indigo-300">applyToCampaign</td>
+            <td class="px-6 py-3.5"><a href="application-management.html" class="text-xs text-brand-400 hover:underline">Module 3 &rarr;</a></td>
+          </tr>
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-bold rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">PATCH</span></td>
+            <td class="px-6 py-3.5 font-mono text-xs text-white">/api/v1/campaign/application/:applicationId/status</td>
+            <td class="px-6 py-3.5 text-xs text-amber-400">Brand / JWT</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-indigo-300">updateApplicationStatus</td>
+            <td class="px-6 py-3.5"><a href="application-management.html" class="text-xs text-brand-400 hover:underline">Module 3 &rarr;</a></td>
+          </tr>
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-bold rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">PATCH</span></td>
+            <td class="px-6 py-3.5 font-mono text-xs text-white">/api/v1/influencer-tasks/:id/submit</td>
+            <td class="px-6 py-3.5 text-xs text-violet-400">Influencer / JWT</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-indigo-300">submitInfluencerTask</td>
+            <td class="px-6 py-3.5"><a href="collaboration-workflow.html" class="text-xs text-brand-400 hover:underline">Module 4 &rarr;</a></td>
+          </tr>
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-bold rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">PATCH</span></td>
+            <td class="px-6 py-3.5 font-mono text-xs text-white">/api/v1/influencer-tasks/:id/review</td>
+            <td class="px-6 py-3.5 text-xs text-amber-400">Brand / JWT</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-indigo-300">reviewInfluencerTask</td>
+            <td class="px-6 py-3.5"><a href="collaboration-workflow.html" class="text-xs text-brand-400 hover:underline">Module 4 &rarr;</a></td>
+          </tr>
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-bold rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">PATCH</span></td>
+            <td class="px-6 py-3.5 font-mono text-xs text-white">/api/v1/collaborations/:id/status</td>
+            <td class="px-6 py-3.5 text-xs text-amber-400">Brand / JWT</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-indigo-300">updateCollaborationStatus</td>
+            <td class="px-6 py-3.5"><a href="payments-and-escrow.html" class="text-xs text-brand-400 hover:underline">Module 5 &rarr;</a></td>
+          </tr>
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-bold rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">POST</span></td>
+            <td class="px-6 py-3.5 font-mono text-xs text-white">/api/v1/collaborations/:id/release-payment</td>
+            <td class="px-6 py-3.5 text-xs text-amber-400">Brand / Admin</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-indigo-300">releaseCollaborationPayment</td>
+            <td class="px-6 py-3.5"><a href="payments-and-escrow.html" class="text-xs text-brand-400 hover:underline">Module 5 &rarr;</a></td>
+          </tr>
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-bold rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">GET</span></td>
+            <td class="px-6 py-3.5 font-mono text-xs text-white">/api/v1/influencer/discover</td>
+            <td class="px-6 py-3.5 text-xs text-slate-400">Public / Auth</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-indigo-300">getVerifiedInfluencers</td>
+            <td class="px-6 py-3.5"><a href="profile-and-discovery.html" class="text-xs text-brand-400 hover:underline">Module 6 &rarr;</a></td>
+          </tr>
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-bold rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">GET</span></td>
+            <td class="px-6 py-3.5 font-mono text-xs text-white">/api/v1/auth/brands</td>
+            <td class="px-6 py-3.5 text-xs text-rose-400">Admin / Public</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-indigo-300">getAllBrands</td>
+            <td class="px-6 py-3.5"><a href="admin-governance.html" class="text-xs text-brand-400 hover:underline">Module 7 &rarr;</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-800 bg-slate-950 py-8 text-slate-400 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-white font-bold text-xs">
+          DD
+        </div>
+        <p>© 2026 Influencer DD-Platform. Built for High-Growth Creator & Brand Collaborations.</p>
+      </div>
+      <div class="flex space-x-6">
+        <a href="index.html" class="hover:text-white transition-colors">Master Hub</a>
+        <a href="auth-and-rbac.html" class="hover:text-white transition-colors">Auth</a>
+        <a href="campaign-management.html" class="hover:text-white transition-colors">Campaigns</a>
+        <a href="collaboration-workflow.html" class="hover:text-white transition-colors">Collaborations</a>
+        <a href="payments-and-escrow.html" class="hover:text-white transition-colors">Payments</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 01: Authentication & RBAC | Influencer DD-Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', themeVariables: { primaryColor: '#4f46e5', primaryTextColor: '#1e1b4b', lineColor: '#6366f1' } });
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="flex items-center space-x-2 text-slate-400 hover:text-white transition-colors mr-2">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+          <span class="text-xs font-semibold uppercase tracking-wider hidden sm:inline">Hub</span>
+        </a>
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
+          01
+        </div>
+        <div>
+          <span class="text-base font-bold text-white tracking-tight">Authentication & RBAC</span>
+          <span class="ml-2 px-2 py-0.5 text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 rounded-full">Core Security</span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <a href="#professional-docs" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors">Professional View</a>
+        <a href="#technical-docs" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-600 hover:text-white transition-all">Technical Specs</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- In-Page Sidebar Navigation -->
+      <aside class="lg:col-span-3 hidden lg:block">
+        <div class="sticky top-24 space-y-6">
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Module Index</h4>
+            <nav class="space-y-1.5 text-xs">
+              <a href="#professional-docs" class="block py-1 text-slate-300 hover:text-indigo-400 font-medium">1. Professional Overview</a>
+              <a href="#user-personas" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">1.1 User Personas & Roles</a>
+              <a href="#onboarding-workflow" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">1.2 Automated Provisioning</a>
+              <a href="#security-posture" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">1.3 Password & Session Policy</a>
+              
+              <div class="pt-2 border-t border-slate-800"></div>
+              <a href="#technical-docs" class="block py-1 text-indigo-400 hover:text-indigo-300 font-semibold">2. Technical Specification</a>
+              <a href="#auth-architecture" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.1 Sequence Architecture</a>
+              <a href="#user-model" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.2 Mongoose User Schema</a>
+              <a href="#middleware-security" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.3 JWT & RBAC Middleware</a>
+              <a href="#api-endpoints" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.4 REST API Specifications</a>
+            </nav>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400">
+            <p class="font-semibold text-slate-300 mb-1"><i class="fa-solid fa-code text-indigo-400 mr-1"></i> Controller Source</p>
+            <p class="font-mono text-[11px] text-slate-400 break-all">backend-js/src/controllers/user.controller.js</p>
+            <p class="font-mono text-[11px] text-slate-400 break-all mt-1">backend-js/src/middlewares/auth.middleware.js</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-16">
+
+        <!-- SECTION 1: PROFESSIONAL DOCUMENTATION -->
+        <section id="professional-docs" class="space-y-8">
+          <div class="border-b border-slate-800 pb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold mb-3">
+              <i class="fa-solid fa-briefcase"></i> Part 1: Professional & Business Documentation
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Authentication, Persona Provisioning & Role-Based Access Control
+            </h1>
+            <p class="mt-3 text-base text-slate-300 leading-relaxed">
+              The Influencer DD-Platform enforces strict identity separation across three primary user roles: **Super Admins**, **Brand Partners**, and **Influencer Creators**. The platform guarantees frictionless onboarding with zero manual profile setup delays.
+            </p>
+          </div>
+
+          <!-- Feature Highlights Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div class="w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-id-badge text-lg"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">Instant Role Provisioning</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                When a user registers as a Brand or Creator, the system automatically initializes their corresponding profile ledger in the database.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-cookie-bite text-lg"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">Zero-Friction Secure Session</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                HttpOnly, encrypted cookie credentials shield against XSS token harvesting and automate cross-origin authentication.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div class="w-10 h-10 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-shield-cat text-lg"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">Enforced Account Governance</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Account lifecycle statuses (`active`, `inactive`, `blocked`) instantly revoke access for flagged bad actors or pending verifications.
+              </p>
+            </div>
+          </div>
+
+          <!-- User Personas -->
+          <div id="user-personas" class="space-y-4">
+            <h2 class="text-2xl font-bold text-white tracking-tight">1.1 User Personas & Permissions Matrix</h2>
+            <p class="text-sm text-slate-300">
+              Each user persona is segregated by permissions, protecting commercial data and private media submissions:
+            </p>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950">
+              <table class="w-full text-left text-xs text-slate-300">
+                <thead class="bg-slate-800/80 text-slate-400 font-semibold uppercase border-b border-slate-700">
+                  <tr>
+                    <th class="px-5 py-3">Persona / Role</th>
+                    <th class="px-5 py-3">Target Users</th>
+                    <th class="px-5 py-3">Primary Capabilities</th>
+                    <th class="px-5 py-3">Restricted Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                  <tr>
+                    <td class="px-5 py-4 font-bold text-rose-400 flex items-center gap-2">
+                      <i class="fa-solid fa-crown text-xs"></i> Admin
+                    </td>
+                    <td class="px-5 py-4 text-slate-300">Platform Directors & Trust Officers</td>
+                    <td class="px-5 py-4 text-slate-300">Oversee all campaigns, audit payouts, approve creator badges, inspect brand ledgers.</td>
+                    <td class="px-5 py-4 text-slate-500">None (Full platform governance).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-4 font-bold text-indigo-400 flex items-center gap-2">
+                      <i class="fa-solid fa-building text-xs"></i> Brand
+                    </td>
+                    <td class="px-5 py-4 text-slate-300">Marketing Managers, PR Agencies, D2C Brands</td>
+                    <td class="px-5 py-4 text-slate-300">Publish campaign briefs, review proposals, approve task deliverables, release payouts.</td>
+                    <td class="px-5 py-4 text-slate-400">Cannot apply as a creator to other campaigns or view admin oversight.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-4 font-bold text-violet-400 flex items-center gap-2">
+                      <i class="fa-solid fa-video text-xs"></i> Influencer
+                    </td>
+                    <td class="px-5 py-4 text-slate-300">Verified Content Creators, KOLs, Streamers</td>
+                    <td class="px-5 py-4 text-slate-300">Explore marketplace briefs, pitch custom pricing, submit live URLs, track earnings.</td>
+                    <td class="px-5 py-4 text-slate-400">Cannot create campaigns, review peer submissions, or authorize payouts.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Automated Onboarding Workflow -->
+          <div id="onboarding-workflow" class="space-y-4">
+            <h2 class="text-2xl font-bold text-white tracking-tight">1.2 Automated Provisioning Flow</h2>
+            <div class="p-6 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex items-start space-x-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center">1</span>
+                <div>
+                  <h4 class="text-sm font-semibold text-white">Client-Side Registration Submission</h4>
+                  <p class="text-xs text-slate-400">User submits Name, Email, Password, and Role selection via React UI.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center">2</span>
+                <div>
+                  <h4 class="text-sm font-semibold text-white">Email Normalization & Duplicate Prevention</h4>
+                  <p class="text-xs text-slate-400">Email is trimmed, lowercased, and verified against MongoDB uniqueness indexes.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center">3</span>
+                <div>
+                  <h4 class="text-sm font-semibold text-white">Bcrypt Salt Hashing & Schema Pre-Save Hook</h4>
+                  <p class="text-xs text-slate-400">Raw password is salted (10 rounds) before disk storage. Plaintext is discarded immediately.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center">4</span>
+                <div>
+                  <h4 class="text-sm font-semibold text-white">Automated Secondary Ledger Provisioning</h4>
+                  <p class="text-xs text-slate-400">If role is <code class="text-indigo-300">brand</code> &rarr; creates <code class="text-indigo-300">BrandProfile</code>. If role is <code class="text-violet-300">influencer</code> &rarr; creates <code class="text-violet-300">InfluencerProfile</code>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Password & Security Policy -->
+          <div id="security-posture" class="space-y-4">
+            <h2 class="text-2xl font-bold text-white tracking-tight">1.3 Password & Governance Policy</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60">
+                <h4 class="text-sm font-bold text-white mb-1"><i class="fa-solid fa-key text-brand-400 mr-1.5"></i> Password Change Security</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                  Authenticated users can change credentials at <code class="text-brand-300">/api/v1/auth/change-password</code>. The system enforces validation of current passwords and requires a minimum length of 6 characters before applying mutations.
+                </p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60">
+                <h4 class="text-sm font-bold text-white mb-1"><i class="fa-solid fa-ban text-rose-400 mr-1.5"></i> Instant Account Blocking</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                  Accounts marked with <code class="text-rose-300">status: "blocked"</code> are immediately rejected at the login gateway with HTTP 403 Forbidden, protecting the marketplace from spam or compromised creators.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: TECHNICAL SPECIFICATION -->
+        <section id="technical-docs" class="space-y-10 pt-10 border-t border-slate-800">
+          <div class="border-b border-slate-800 pb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold mb-3">
+              <i class="fa-solid fa-terminal"></i> Part 2: Technical & Developer Specification
+            </div>
+            <h2 class="text-3xl font-extrabold text-white tracking-tight">
+              JWT Token Architecture, Mongoose Schemas & REST APIs
+            </h2>
+            <p class="mt-3 text-base text-slate-300 leading-relaxed">
+              Technical internals of the User authentication micro-module, token verification middlewares, and exact request/response schemas.
+            </p>
+          </div>
+
+          <!-- Sequence Architecture -->
+          <div id="auth-architecture" class="space-y-4">
+            <h3 class="text-xl font-bold text-white">2.1 Authentication & Token Lifecycle Diagram</h3>
+            <div class="p-6 rounded-2xl bg-slate-950 border border-slate-800 overflow-x-auto">
+              <div class="mermaid flex justify-center text-center">
+sequenceDiagram
+    autonumber
+    actor Client as React Client (Frontend)
+    participant AuthRouter as /api/v1/auth
+    participant Controller as user.controller.js
+    participant UserModel as MongoDB (User Schema)
+    participant ProfileModel as MongoDB (Role Profiles)
+
+    Note over Client,Controller: User Registration Phase
+    Client->>AuthRouter: POST /register (name, email, password, role)
+    AuthRouter->>Controller: registerUser()
+    Controller->>UserModel: User.findOne({ email })
+    UserModel-->>Controller: Null (Email is unique)
+    Controller->>UserModel: User.create() -> Pre-Save Bcrypt Hash
+    UserModel-->>Controller: User Created (_id)
+    alt Role is "brand"
+        Controller->>ProfileModel: BrandProfile.create({ userId, companyName })
+    else Role is "influencer"
+        Controller->>ProfileModel: InfluencerProfile.create({ userId })
+    end
+    Controller-->>Client: HTTP 201 Created (Sanitized User Object)
+
+    Note over Client,Controller: User Login Phase
+    Client->>AuthRouter: POST /login (email, password)
+    AuthRouter->>Controller: loginUser()
+    Controller->>UserModel: User.findOne({ email })
+    Controller->>UserModel: user.isPasswordCorrect(password)
+    UserModel-->>Controller: true (Match Verified)
+    Controller->>UserModel: user.generateAccessToken()
+    UserModel-->>Controller: JWT Token (Signed with ACCESS_TOKEN_SECRET)
+    Controller-->>Client: HTTP 200 OK + Set-Cookie: accessToken (HttpOnly)
+              </div>
+            </div>
+          </div>
+
+          <!-- Mongoose User Schema -->
+          <div id="user-model" class="space-y-4">
+            <h3 class="text-xl font-bold text-white">2.2 Mongoose User Schema Specification</h3>
+            <p class="text-xs text-slate-400">File location: <code class="text-indigo-300">backend-js/src/models/user.model.js</code></p>
+
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800">
+              <pre class="text-xs text-emerald-400 leading-relaxed overflow-x-auto"><code>const userSchema = new Schema(
+  {
+    name: {
+      type: String,
+      required: [true, "Name is required"],
+      trim: true,
+      index: true,
+    },
+    email: {
+      type: String,
+      required: [true, "Email is required"],
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    password: {
+      type: String,
+      required: [true, "Password is required"],
+      minlength: [6, "Password must be at least 6 characters"],
+    },
+    role: {
+      type: String,
+      enum: ["admin", "brand", "influencer"],
+      default: "influencer",
+    },
+    status: {
+      type: String,
+      enum: ["active", "inactive", "blocked", "pending"],
+      default: "active",
+    },
+    profileImage: {
+      type: String,
+      default: "",
+    },
+  },
+  { timestamps: true }
+);
+
+// Pre-save bcrypt hashing hook
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();
+  this.password = await bcrypt.hash(this.password, 10);
+  next();
+});
+
+// Custom Password Comparison Method
+userSchema.methods.isPasswordCorrect = async function (password) {
+  return await bcrypt.compare(password, this.password);
+};
+
+// Custom JWT Access Token Signer
+userSchema.methods.generateAccessToken = function () {
+  return jwt.sign(
+    {
+      _id: this._id,
+      email: this.email,
+      name: this.name,
+      role: this.role,
+    },
+    process.env.ACCESS_TOKEN_SECRET,
+    { expiresIn: process.env.ACCESS_TOKEN_EXPIRY || "7d" }
+  );
+};</code></pre>
+            </div>
+          </div>
+
+          <!-- Middleware & Security Layer -->
+          <div id="middleware-security" class="space-y-4">
+            <h3 class="text-xl font-bold text-white">2.3 JWT Authentication & RBAC Middleware</h3>
+            <p class="text-xs text-slate-400">File location: <code class="text-indigo-300">backend-js/src/middlewares/auth.middleware.js</code></p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <h4 class="font-bold text-indigo-300 mb-2">verifyJWT Middleware</h4>
+                <p class="text-slate-400 mb-3">Extracts access token from HttpOnly cookies or Authorization Bearer header, validates JWT signature, and attaches user document to <code class="text-emerald-400">req.user</code>.</p>
+                <div class="p-3 bg-slate-900 rounded font-mono text-[11px] text-slate-300">
+                  const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <h4 class="font-bold text-rose-300 mb-2">verifyAdminJWT Middleware</h4>
+                <p class="text-slate-400 mb-3">Executes token validation and strictly verifies that <code class="text-rose-400">req.user.role === 'admin'</code>. Returns 403 Forbidden for non-administrators.</p>
+                <div class="p-3 bg-slate-900 rounded font-mono text-[11px] text-slate-300">
+                  if (user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Complete REST API Reference -->
+          <div id="api-endpoints" class="space-y-6">
+            <h3 class="text-xl font-bold text-white">2.4 REST API Specifications</h3>
+
+            <!-- Endpoint 1: Register -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">POST</span>
+                  <span class="font-mono text-sm text-white">/api/v1/auth/register</span>
+                </div>
+                <span class="text-xs text-slate-400">Public Endpoint</span>
+              </div>
+              <p class="text-xs text-slate-300">Registers a new account and automatically initializes the role profile ledger.</p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+                <div>
+                  <span class="text-slate-400 block mb-1">Request Body (JSON):</span>
+                  <pre class="p-3 rounded bg-slate-900 text-slate-300 overflow-x-auto"><code>{
+  "name": "Acme Fitness Inc",
+  "email": "partners@acmefit.com",
+  "password": "SecurePassword123",
+  "role": "brand" // "brand" | "influencer"
+}</code></pre>
+                </div>
+                <div>
+                  <span class="text-slate-400 block mb-1">Success Response (201 Created):</span>
+                  <pre class="p-3 rounded bg-slate-900 text-emerald-300 overflow-x-auto"><code>{
+  "success": true,
+  "message": "User registered successfully",
+  "data": {
+    "user": {
+      "_id": "67b2d5a1e2f49c0012a4b890",
+      "name": "Acme Fitness Inc",
+      "email": "partners@acmefit.com",
+      "role": "brand",
+      "status": "active"
+    }
+  }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Endpoint 2: Login -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">POST</span>
+                  <span class="font-mono text-sm text-white">/api/v1/auth/login</span>
+                </div>
+                <span class="text-xs text-slate-400">Public Endpoint</span>
+              </div>
+              <p class="text-xs text-slate-300">Authenticates credentials, sets HttpOnly JWT cookie, and returns sanitized session object.</p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+                <div>
+                  <span class="text-slate-400 block mb-1">Request Body (JSON):</span>
+                  <pre class="p-3 rounded bg-slate-900 text-slate-300 overflow-x-auto"><code>{
+  "email": "partners@acmefit.com",
+  "password": "SecurePassword123"
+}</code></pre>
+                </div>
+                <div>
+                  <span class="text-slate-400 block mb-1">Success Response (200 OK):</span>
+                  <pre class="p-3 rounded bg-slate-900 text-emerald-300 overflow-x-auto"><code>{
+  "success": true,
+  "message": "Login successful",
+  "data": {
+    "user": {
+      "_id": "67b2d5a1e2f49c0012a4b890",
+      "name": "Acme Fitness Inc",
+      "email": "partners@acmefit.com",
+      "role": "brand",
+      "status": "active"
+    },
+    "role": "brand"
+  }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Endpoint 3: Change Password -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">PUT</span>
+                  <span class="font-mono text-sm text-white">/api/v1/auth/change-password</span>
+                </div>
+                <span class="text-xs text-amber-400"><i class="fa-solid fa-lock text-[10px]"></i> Requires JWT</span>
+              </div>
+              <p class="text-xs text-slate-300">Updates password for the currently authenticated user session.</p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+                <div>
+                  <span class="text-slate-400 block mb-1">Request Body (JSON):</span>
+                  <pre class="p-3 rounded bg-slate-900 text-slate-300 overflow-x-auto"><code>{
+  "currentPassword": "SecurePassword123",
+  "newPassword": "NewSuperPassword2026"
+}</code></pre>
+                </div>
+                <div>
+                  <span class="text-slate-400 block mb-1">Success Response (200 OK):</span>
+                  <pre class="p-3 rounded bg-slate-900 text-emerald-300 overflow-x-auto"><code>{
+  "success": true,
+  "message": "Password updated successfully"
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Endpoint 4: Logout -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">POST</span>
+                  <span class="font-mono text-sm text-white">/api/v1/auth/logout</span>
+                </div>
+                <span class="text-xs text-slate-400">Clears Cookie</span>
+              </div>
+              <p class="text-xs text-slate-300">Clears the <code class="text-indigo-300">accessToken</code> cookie from the browser client.</p>
+              <pre class="p-3 rounded bg-slate-900 text-emerald-300 text-xs font-mono"><code>{
+  "success": true,
+  "message": "Logout successful"
+}</code></pre>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer Navigation -->
+  <footer class="border-t border-slate-800 bg-slate-950 py-8 text-slate-400 text-xs mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <span class="font-bold text-white">Influencer DD-Platform Documentation</span> • Module 01
+      </div>
+      <div class="flex items-center space-x-6">
+        <a href="index.html" class="hover:text-white">&larr; Master Hub</a>
+        <a href="campaign-management.html" class="text-brand-400 hover:text-brand-300 font-semibold">Next: Module 02 (Campaigns) &rarr;</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

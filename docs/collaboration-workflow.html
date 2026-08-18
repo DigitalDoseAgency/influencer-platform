@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 04: Collaborations & Deliverables | Influencer DD-Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', themeVariables: { primaryColor: '#8b5cf6', primaryTextColor: '#4c1d95', lineColor: '#7c3aed' } });
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen antialiased selection:bg-violet-500 selection:text-white">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="flex items-center space-x-2 text-slate-400 hover:text-white transition-colors mr-2">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+          <span class="text-xs font-semibold uppercase tracking-wider hidden sm:inline">Hub</span>
+        </a>
+        <div class="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center text-white font-bold text-sm">
+          04
+        </div>
+        <div>
+          <span class="text-base font-bold text-white tracking-tight">Collaborations & Tasks</span>
+          <span class="ml-2 px-2 py-0.5 text-[10px] font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/30 rounded-full">Execution Engine</span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <a href="#professional-docs" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors">Professional View</a>
+        <a href="#technical-docs" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-violet-600/30 text-violet-300 border border-violet-500/40 hover:bg-violet-600 hover:text-white transition-all">Technical Specs</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- In-Page Sidebar Navigation -->
+      <aside class="lg:col-span-3 hidden lg:block">
+        <div class="sticky top-24 space-y-6">
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Module Index</h4>
+            <nav class="space-y-1.5 text-xs">
+              <a href="#professional-docs" class="block py-1 text-slate-300 hover:text-violet-400 font-medium">1. Professional Overview</a>
+              <a href="#deal-execution" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">1.1 Deal Execution Tracking</a>
+              <a href="#deliverable-proof" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">1.2 Multi-Platform Proof URLs</a>
+              <a href="#review-feedback-loop" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">1.3 Quality Review & Feedback</a>
+              
+              <div class="pt-2 border-t border-slate-800"></div>
+              <a href="#technical-docs" class="block py-1 text-violet-400 hover:text-violet-300 font-semibold">2. Technical Specification</a>
+              <a href="#execution-diagram" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.1 Sequence Architecture</a>
+              <a href="#schemas-section" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.2 Mongoose Schemas</a>
+              <a href="#sync-logic" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.3 Status Synchronization</a>
+              <a href="#api-endpoints" class="block py-1 pl-3 text-slate-400 hover:text-slate-200">2.4 REST API Specifications</a>
+            </nav>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400">
+            <p class="font-semibold text-slate-300 mb-1"><i class="fa-solid fa-code text-violet-400 mr-1"></i> Controller Sources</p>
+            <p class="font-mono text-[11px] text-slate-400 break-all">backend-js/src/controllers/collaboration.controller.js</p>
+            <p class="font-mono text-[11px] text-slate-400 break-all mt-1">backend-js/src/controllers/influencerTask.controller.js</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-16">
+
+        <!-- SECTION 1: PROFESSIONAL DOCUMENTATION -->
+        <section id="professional-docs" class="space-y-8">
+          <div class="border-b border-slate-800 pb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs font-semibold mb-3">
+              <i class="fa-solid fa-briefcase"></i> Part 1: Professional & Business Documentation
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Collaboration Management, Deliverable Proofs & Quality Control
+            </h1>
+            <p class="mt-3 text-base text-slate-300 leading-relaxed">
+              Once an agreement is reached, the deal enters active collaboration. Creators produce and publish promotional media, attach verified live URLs (across Instagram, YouTube, TikTok, etc.), and receive Brand approvals through a transparent revision loop.
+            </p>
+          </div>
+
+          <!-- Feature Highlights Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div class="w-10 h-10 rounded-lg bg-violet-500/10 text-violet-400 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-photo-film text-lg"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">Multi-Submission Support</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Creators can submit multiple live social links (e.g. 2 Instagram Reels and 1 YouTube short) within a single task deliverable.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div class="w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-comments text-lg"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">Actionable Feedback Loops</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Brands can request revisions with explicit feedback notes (e.g. "Please add disclaimer link in the video description").
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-circle-check text-lg"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">Automated Milestone Sync</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                As deliverable tasks are submitted and approved, parent collaboration status automatically synchronizes to unlock completion pricing.
+              </p>
+            </div>
+          </div>
+
+          <!-- Deal Execution Journey -->
+          <div id="deal-execution" class="space-y-4">
+            <h2 class="text-2xl font-bold text-white tracking-tight">1.1 Deal Execution Tracking (Brand & Influencer View)</h2>
+            <div class="p-6 rounded-xl bg-slate-950 border border-slate-800 space-y-4 text-xs text-slate-300">
+              <p>Both Brands (<code class="text-violet-300">/brand/collaborations/:id</code>) and Creators (<code class="text-violet-300">/influencer/collaborations/:id</code>) enjoy synchronized milestone visibility:</p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                  <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-file-contract text-indigo-400"></i> Terms Overview
+                  </h4>
+                  <ul class="space-y-1 text-slate-400">
+                    <li>• Campaign Name & Category</li>
+                    <li>• Initial Agreed Fee (<code class="text-indigo-300">agreedAmount</code>)</li>
+                    <li>• Escrow Security Status (<code class="text-amber-300">in_escrow</code>)</li>
+                  </ul>
+                </div>
+
+                <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                  <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-violet-400"></i> Deliverable Checklist
+                  </h4>
+                  <ul class="space-y-1 text-slate-400">
+                    <li>• Deliverable Title & Platform</li>
+                    <li>• Submission Proof URLs</li>
+                    <li>• Quality Approval Status</li>
+                  </ul>
+                </div>
+
+                <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                  <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-money-bill-transfer text-emerald-400"></i> Completion & Payout
+                  </h4>
+                  <ul class="space-y-1 text-slate-400">
+                    <li>• Final Finalized Price (<code class="text-emerald-300">finalAmount</code>)</li>
+                    <li>• Brand Review & Bonus Remarks</li>
+                    <li>• 1-Click Payout Release</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Multi-Platform Proof URLs -->
+          <div id="deliverable-proof" class="space-y-4">
+            <h2 class="text-2xl font-bold text-white tracking-tight">1.2 Multi-Platform Deliverable Submission</h2>
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-3">
+              <p>Creators submit proofs via a dedicated submission modal in their dashboard:</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-slate-400">
+                <div class="p-3 bg-slate-900 rounded border border-slate-800">
+                  <strong class="text-white block mb-1">Supported Proof Platforms:</strong>
+                  Instagram (Reels, Posts, Stories), YouTube (Videos, Shorts), TikTok, Twitter/X, LinkedIn.
+                </div>
+                <div class="p-3 bg-slate-900 rounded border border-slate-800">
+                  <strong class="text-white block mb-1">Multi-Link Ingestion:</strong>
+                  Supports an array of URLs with individual timestamping and platform tagging.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Review Loop -->
+          <div id="review-feedback-loop" class="space-y-4">
+            <h2 class="text-2xl font-bold text-white tracking-tight">1.3 Brand Quality Review & Revision Loop</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950">
+              <table class="w-full text-left text-xs text-slate-300">
+                <thead class="bg-slate-800/80 text-slate-400 font-semibold uppercase border-b border-slate-700">
+                  <tr>
+                    <th class="px-5 py-3">Task Action</th>
+                    <th class="px-5 py-3">New Task Status</th>
+                    <th class="px-5 py-3">Collaboration Impact</th>
+                    <th class="px-5 py-3">Creator Notification</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                  <tr>
+                    <td class="px-5 py-3.5 font-bold text-emerald-400">Approve Task</td>
+                    <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">approved</span></td>
+                    <td class="px-5 py-3.5 text-slate-300">If all tasks approved &rarr; Collab becomes <code class="text-emerald-300">approved</code>.</td>
+                    <td class="px-5 py-3.5 text-slate-400">Marked complete in creator dashboard.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-bold text-amber-400">Request Revision</td>
+                    <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">revision_requested</span></td>
+                    <td class="px-5 py-3.5 text-slate-300">Collab remains in active progress.</td>
+                    <td class="px-5 py-3.5 text-slate-300">Receives actionable feedback text to re-submit URLs.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-bold text-rose-400">Reject Task</td>
+                    <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">rejected</span></td>
+                    <td class="px-5 py-3.5 text-slate-300">Dispute flagged for admin resolution.</td>
+                    <td class="px-5 py-3.5 text-slate-400">Task marked rejected with brand rationale.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: TECHNICAL SPECIFICATION -->
+        <section id="technical-docs" class="space-y-10 pt-10 border-t border-slate-800">
+          <div class="border-b border-slate-800 pb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs font-semibold mb-3">
+              <i class="fa-solid fa-terminal"></i> Part 2: Technical & Developer Specification
+            </div>
+            <h2 class="text-3xl font-extrabold text-white tracking-tight">
+              Mongoose Schemas, State Machines & REST APIs
+            </h2>
+            <p class="mt-3 text-base text-slate-300 leading-relaxed">
+              Technical breakdown of `Collaboration` and `InfluencerTask` schemas, multi-submission arrays, and controller methods.
+            </p>
+          </div>
+
+          <!-- Sequence Diagram -->
+          <div id="execution-diagram" class="space-y-4">
+            <h3 class="text-xl font-bold text-white">2.1 Deliverable Submission & Status Auto-Sync Diagram</h3>
+            <div class="p-6 rounded-2xl bg-slate-950 border border-slate-800 overflow-x-auto">
+              <div class="mermaid flex justify-center text-center">
+sequenceDiagram
+    autonumber
+    actor Influencer as Creator (Frontend)
+    participant TaskRouter as /api/v1/influencer-tasks
+    participant Controller as influencerTask.controller.js
+    participant TaskModel as MongoDB (InfluencerTask)
+    participant CollabModel as MongoDB (Collaboration)
+    actor Brand as Brand Manager
+
+    Influencer->>TaskRouter: PATCH /:id/submit (submissions: [{platform, url}])
+    TaskRouter->>Controller: submitInfluencerTask()
+    Controller->>TaskModel: task.status = "submitted", task.submissions = [...]
+    TaskModel-->>Controller: Task Saved
+    Controller->>CollabModel: If collab.status == "active" -> collab.status = "submitted"
+    Controller-->>Influencer: HTTP 200 OK (Task Updated)
+
+    Brand->>TaskRouter: PATCH /:id/review (status: "approved", feedback)
+    TaskRouter->>Controller: reviewInfluencerTask()
+    Controller->>TaskModel: task.status = "approved"
+    Controller->>TaskModel: count unapproved tasks for collaboration
+    alt All tasks approved
+        Controller->>CollabModel: collaboration.status = "approved"
+    end
+    Controller-->>Brand: HTTP 200 OK (Deliverable Approved)
+              </div>
+            </div>
+          </div>
+
+          <!-- Schemas Section -->
+          <div id="schemas-section" class="space-y-6">
+            <h3 class="text-xl font-bold text-white">2.2 Mongoose Schema Definitions</h3>
+
+            <!-- Collaboration Schema -->
+            <div class="space-y-2">
+              <span class="text-xs text-slate-400 block">Collaboration Model: <code class="text-violet-300">backend-js/src/models/collaboration.model.js</code></span>
+              <div class="p-5 rounded-xl bg-slate-950 border border-slate-800">
+                <pre class="text-xs text-violet-400 leading-relaxed overflow-x-auto"><code>const collaborationSchema = new Schema(
+  {
+    campaignId: { type: Schema.Types.ObjectId, ref: "Campaigns", required: true, index: true },
+    brandId: { type: Schema.Types.ObjectId, ref: "Users", required: true, index: true },
+    influencerId: { type: Schema.Types.ObjectId, ref: "Users", required: true, index: true },
+    applicationId: { type: Schema.Types.ObjectId, ref: "CampaignApplication" },
+    agreedAmount: { type: Number, default: 0 },
+    finalAmount: { type: Number, default: null }, // Set upon completion
+    completionNotes: { type: String, default: "" },
+    completedAt: { type: Date, default: null },
+    startDate: { type: Date, default: Date.now },
+    endDate: { type: Date, default: null },
+    status: {
+      type: String,
+      enum: ["active", "submitted", "approved", "completed", "rejected", "cancelled"],
+      default: "active",
+      index: true,
+    },
+    paymentStatus: {
+      type: String,
+      enum: ["pending", "in_escrow", "released", "paid", "refunded"],
+      default: "in_escrow",
+      index: true,
+    },
+    paidAt: { type: Date, default: null },
+  },
+  { timestamps: true }
+);</code></pre>
+              </div>
+            </div>
+
+            <!-- InfluencerTask Schema -->
+            <div class="space-y-2">
+              <span class="text-xs text-slate-400 block">InfluencerTask Model: <code class="text-violet-300">backend-js/src/models/influencerTask.model.js</code></span>
+              <div class="p-5 rounded-xl bg-slate-950 border border-slate-800">
+                <pre class="text-xs text-violet-400 leading-relaxed overflow-x-auto"><code>const influencerTaskSchema = new Schema(
+  {
+    campaignId: { type: Schema.Types.ObjectId, ref: "Campaigns", index: true },
+    influencerId: { type: Schema.Types.ObjectId, ref: "Users", required: true, index: true },
+    collaborationId: { type: Schema.Types.ObjectId, ref: "Collaboration", required: true, index: true },
+    task: {
+      title: { type: String, default: "Campaign Deliverable" },
+      submissions: [
+        {
+          platform: { type: String, default: "Instagram" },
+          url: { type: String, default: "" },
+          submittedAt: { type: Date, default: Date.now },
+          notes: { type: String, default: "" },
+        },
+      ],
+      url: { type: String, default: "" },
+      platform: { type: String, default: "" },
+    },
+    status: {
+      type: String,
+      enum: ["pending", "in_progress", "submitted", "approved", "revision_requested", "rejected", "completed"],
+      default: "pending",
+      index: true,
+    },
+    feedback: { type: String, default: "" },
+    submitDate: { type: Date, default: null },
+  },
+  { timestamps: true }
+);</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Complete REST API Reference -->
+          <div id="api-endpoints" class="space-y-6">
+            <h3 class="text-xl font-bold text-white">2.4 REST API Specifications</h3>
+
+            <!-- Endpoint 1: Submit Task -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">PATCH</span>
+                  <span class="font-mono text-sm text-white">/api/v1/influencer-tasks/:id/submit</span>
+                </div>
+                <span class="text-xs text-violet-400"><i class="fa-solid fa-lock text-[10px]"></i> Requires JWT (Influencer)</span>
+              </div>
+              <p class="text-xs text-slate-300">Creator attaches published live URLs to a deliverable task.</p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+                <div>
+                  <span class="text-slate-400 block mb-1">Request Body (JSON):</span>
+                  <pre class="p-3 rounded bg-slate-900 text-slate-300 overflow-x-auto"><code>{
+  "submissions": [
+    {
+      "platform": "Instagram",
+      "url": "https://www.instagram.com/reel/DE_109283",
+      "notes": "Live Reel with brand discount tag"
+    }
+  ]
+}</code></pre>
+                </div>
+                <div>
+                  <span class="text-slate-400 block mb-1">Success Response (200 OK):</span>
+                  <pre class="p-3 rounded bg-slate-900 text-violet-300 overflow-x-auto"><code>{
+  "success": true,
+  "message": "Task deliverables submitted successfully",
+  "data": {
+    "_id": "67b2e901f4c3a10015d88201",
+    "status": "submitted",
+    "submitDate": "2026-08-18T10:55:00.000Z"
+  }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Endpoint 2: Review Task -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">PATCH</span>
+                  <span class="font-mono text-sm text-white">/api/v1/influencer-tasks/:id/review</span>
+                </div>
+                <span class="text-xs text-indigo-400"><i class="fa-solid fa-lock text-[10px]"></i> Requires JWT (Brand)</span>
+              </div>
+              <p class="text-xs text-slate-300">Brand reviews deliverable submissions (<code class="text-violet-300">approved</code>, <code class="text-violet-300">revision_requested</code>, <code class="text-violet-300">rejected</code>).</p>
+            </div>
+
+            <!-- Endpoint 3: Get Collaboration Tasks -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-sky-500/20 text-sky-400 border border-sky-500/30">GET</span>
+                  <span class="font-mono text-sm text-white">/api/v1/influencer-tasks/collaboration/:collaborationId</span>
+                </div>
+                <span class="text-xs text-slate-400"><i class="fa-solid fa-lock text-[10px]"></i> Authenticated</span>
+              </div>
+              <p class="text-xs text-slate-300">Retrieves all deliverable task items and submission links for a specific collaboration deal.</p>
+            </div>
+
+            <!-- Endpoint 4: Get My Collaborations -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-sky-500/20 text-sky-400 border border-sky-500/30">GET</span>
+                  <span class="font-mono text-sm text-white">/api/v1/collaborations/my-collaborations</span>
+                </div>
+                <span class="text-xs text-slate-400"><i class="fa-solid fa-lock text-[10px]"></i> Authenticated</span>
+              </div>
+              <p class="text-xs text-slate-300">Fetches all deals for the requesting Brand or Influencer account with campaign and partner details.</p>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer Navigation -->
+  <footer class="border-t border-slate-800 bg-slate-950 py-8 text-slate-400 text-xs mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <span class="font-bold text-white">Influencer DD-Platform Documentation</span> • Module 04
+      </div>
+      <div class="flex items-center space-x-6">
+        <a href="application-management.html" class="hover:text-white">&larr; Prev: Module 03 (Applications)</a>
+        <a href="payments-and-escrow.html" class="text-violet-400 hover:text-violet-300 font-semibold">Next: Module 05 (Payments) &rarr;</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
