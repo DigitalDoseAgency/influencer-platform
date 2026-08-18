@@ -15,7 +15,7 @@ const AppBrand = () => {
         <Navbar />
 
         {/* Page content */}
-        <main className="overflow-y-auto">
+        <main className="flex-1 overflow-y-auto">
           <Outlet />
         </main>
       </div>

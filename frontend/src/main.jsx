@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import AppInfluencer from "./AppInfluencer";
 import AppBrand from "./AppBrand";
 import AppAdmin from "./AppAdmin";
+import ScrollToTop from "@components/ScrollToTop";
 
 // Lazy-loaded Pages for optimal performance & code-splitting
 const LandingPage = lazy(() => import("@pages/LandingPage"));
@@ -58,6 +59,7 @@ const PageLoader = () => (
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
+      <ScrollToTop />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Public & Root Routes */}

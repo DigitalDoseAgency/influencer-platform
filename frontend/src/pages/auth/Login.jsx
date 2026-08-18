@@ -105,22 +105,6 @@ export default function Login() {
 
       {/* Main Container */}
       <div className="w-full max-w-md animate-scale-in">
-        {/* Back to Home Button */}
-        <div className="mb-4 flex items-center justify-between px-1">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-rose-600 transition-colors group"
-          >
-            <span className="text-sm transition-transform duration-200 group-hover:-translate-x-1">
-              ←
-            </span>
-            <span>Back to Home</span>
-          </Link>
-          <span className="text-[11px] font-medium text-slate-400">
-            Secure Portal
-          </span>
-        </div>
-
         {/* Premium Glass Card */}
         <div className="bg-white/95 backdrop-blur-xl border border-slate-200/80 rounded-2xl p-7 sm:p-9 shadow-xl shadow-slate-900/[0.04] ring-1 ring-slate-900/[0.02] relative">
           {/* Top Decorative Subtle Line */}
@@ -129,12 +113,11 @@ export default function Login() {
           {/* Header & Brand Icon */}
           <div className="text-center mb-7">
             <div className="inline-flex relative mb-4 group cursor-pointer">
-              <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-red-600 via-rose-600 to-rose-500 text-white font-black text-xl flex items-center justify-center shadow-lg shadow-rose-500/25 ring-4 ring-rose-50 group-hover:scale-105 transition-all duration-300">
-                MD
-              </div>
-              <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-[10px] text-white shadow-xs">
-                <CheckCircleFilled />
-              </div>
+              <img
+                src="public/icon.png"
+                alt="icon"
+                className="w-[120px] h-[40px]"
+              />
             </div>
 
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
@@ -187,11 +170,11 @@ export default function Login() {
                 <label className="block text-xs font-semibold text-slate-700">
                   Password
                 </label>
-                <Tooltip title="Contact admin or platform support to reset password">
+                {/* <Tooltip title="Contact admin or platform support to reset password">
                   <span className="text-xs font-medium text-rose-600 hover:text-rose-700 cursor-pointer transition-colors">
                     Forgot password?
                   </span>
-                </Tooltip>
+                </Tooltip> */}
               </div>
               <Input.Password
                 size="large"
@@ -214,25 +197,6 @@ export default function Login() {
                 }
                 className="rounded-xl border-slate-200 hover:border-rose-400 focus:border-rose-500 py-2.5 px-3.5 text-sm bg-slate-50/50 focus:bg-white transition-all shadow-2xs"
               />
-            </div>
-
-            {/* Remember Me & Role Badge */}
-            <div className="flex items-center justify-between pt-1">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300 accent-rose-600 cursor-pointer"
-                />
-                <span className="text-xs font-medium text-slate-600">
-                  Remember this device
-                </span>
-              </label>
-
-              <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200/60">
-                All Roles
-              </span>
             </div>
 
             {/* Submit Button */}
@@ -313,7 +277,7 @@ export default function Login() {
           </div>
 
           {/* Footer Register Link */}
-          <div className="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
+          {/* <div className="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
             Don't have an account yet?{" "}
             <Link
               to="/register"
@@ -321,7 +285,7 @@ export default function Login() {
             >
               Create an account
             </Link>
-          </div>
+          </div> */}
         </div>
 
         {/* Security & Trust Footer Bar */}
