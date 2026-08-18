@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build --outDir ../backend-js/client --emptyOutDir",
+    "build": "vite build --outDir ../backend/client --emptyOutDir",
     "lint": "eslint .",
     "preview": "vite preview"
   },
