@@ -1,7 +1,7 @@
 export const SERVER_HOST = import.meta.env.VITE_SERVER_HOST || "localhost";
 export const SERVER_PORT = import.meta.env.VITE_SERVER_PORT || 3000;
 export const BASE_URL = import.meta.env.PROD
-  ? window.location.origin
+  ? "https://madosemedia.com/"
   : `http://${SERVER_HOST}:${SERVER_PORT}`;
 export const API_PATHS = {
   AUTH: {
@@ -21,8 +21,10 @@ export const API_PATHS = {
     BY_ID: (id) => `/api/v1/campaign/${id}`,
     APPLY: (id) => `/api/v1/campaign/${id}/apply`,
     BRAND_APPLICATIONS: `/api/v1/campaign/brand/applications`,
-    UPDATE_APPLICATION_STATUS: (appId) => `/api/v1/campaign/application/${appId}/status`,
-    WITHDRAW_APPLICATION: (appId) => `/api/v1/campaign/application/${appId}/status`,
+    UPDATE_APPLICATION_STATUS: (appId) =>
+      `/api/v1/campaign/application/${appId}/status`,
+    WITHDRAW_APPLICATION: (appId) =>
+      `/api/v1/campaign/application/${appId}/status`,
   },
   COLLABORATION: {
     ALL: `/api/v1/collaborations`,
@@ -36,7 +38,8 @@ export const API_PATHS = {
     CREATE: `/api/v1/influencer-tasks`,
     ALL: `/api/v1/influencer-tasks`,
     MY_TASKS: `/api/v1/influencer-tasks/my-tasks`,
-    BY_COLLABORATION: (collabId) => `/api/v1/influencer-tasks/collaboration/${collabId}`,
+    BY_COLLABORATION: (collabId) =>
+      `/api/v1/influencer-tasks/collaboration/${collabId}`,
     BY_ID: (id) => `/api/v1/influencer-tasks/${id}`,
     SUBMIT: (id) => `/api/v1/influencer-tasks/${id}/submit`,
     REVIEW: (id) => `/api/v1/influencer-tasks/${id}/review`,
