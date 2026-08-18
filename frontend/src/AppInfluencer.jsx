@@ -1,0 +1,26 @@
+import Navbar from "@components/Navbar";
+import Sidebar from "@components/Sidebar";
+import React from "react";
+import { Outlet } from "react-router";
+
+const AppInfluencer = () => {
+  return (
+    <div className="flex h-screen bg-white text-slate-900">
+      {/* Sidebar */}
+      <Sidebar />
+
+      {/* Main content area */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Navbar */}
+        <Navbar />
+
+        {/* Page content */}
+        <main className="overflow-y-auto">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default AppInfluencer;

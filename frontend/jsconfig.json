@@ -1,0 +1,17 @@
+{
+    "compilerOptions": {
+        "baseUrl": ".",
+        "paths": {
+            "@pages/*": ["./src/pages/*"],
+            "@components/*": ["./src/components/*"],
+            "@assets/*": ["./src/assets/*"],
+            "@utils/*": ["./src/utils/*"],
+            "@stores/*": ["./src/stores/*"],
+            "@hooks/*":["./src/hooks/*"]
+        },
+        "module": "CommonJS",
+        "target": "es5",
+        "ignoreDeprecations": "5.0"
+    },
+    "exclude": ["node_modules", "dist"]
+}
