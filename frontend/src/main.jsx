@@ -73,24 +73,24 @@ createRoot(document.getElementById("root")).render(
           {/* Protected Routes wrapped in MainLayout */}
           <Route path="/influencer" element={<AppInfluencer />}>
             <Route index element={<InfluencerDashboard />} />
-            <Route path="profile" element={<InfluencerProfile />} />
-            <Route path="settings" element={<InfluencerSettings />} />
-            <Route path="campaigns" element={<InfluencerCampaigns />} />
-            <Route path="applications" element={<InfluencerApplications />} />
+            <Route path="explore" element={<InfluencerCampaigns />} />
             <Route path="collaborations" element={<InfluencerCollaborations />} />
             <Route path="collaborations/:id" element={<InfluencerCollaborationDetails />} />
-            <Route path="payments" element={<InfluencerPayments />} />
+            <Route path="applications" element={<InfluencerApplications />} />
+            <Route path="earnings" element={<InfluencerPayments />} />
+            <Route path="profile" element={<InfluencerProfile />} />
+            <Route path="settings" element={<InfluencerSettings />} />
           </Route>
 
           <Route path="/brand" element={<AppBrand />}>
             <Route index element={<BrandDashboard />} />
             <Route path="create-campaign" element={<CreateCampaign />} />
             <Route path="my-campaigns" element={<Campaigns />} />
-            <Route path="influencers" element={<DiscoverInfluencer />} />
-            <Route path="influencers/:id" element={<InfluencerProfileView />} />
             <Route path="applications" element={<CampaignApplications />} />
             <Route path="collaborations" element={<BrandCollaborations />} />
             <Route path="collaborations/:id" element={<BrandCollaborationDetails />} />
+            <Route path="influencers" element={<DiscoverInfluencer />} />
+            <Route path="influencers/:id" element={<InfluencerProfileView />} />
             <Route path="payments" element={<BrandPayments />} />
             <Route path="profile" element={<BrandProfile />} />
             <Route path="settings" element={<BrandSettings />} />
@@ -112,3 +112,4 @@ createRoot(document.getElementById("root")).render(
     </BrowserRouter>
   </StrictMode>,
 );
+

@@ -65,3 +65,4 @@ userSchema.methods.generateAccessToken = function () {
 };
 
 export const User = mongoose.model("Users", userSchema);
+

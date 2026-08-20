@@ -39,7 +39,7 @@ const ROLE_CONFIGS = {
           },
           {
             label: "Collaborations",
-            path: "/influencer/collabrations",
+            path: "/influencer/collaborations",
           },
           {
             label: "Applications",
@@ -131,8 +131,8 @@ const ROLE_CONFIGS = {
             path: "/admin/brands",
           },
           {
-            label: "Influencer",
-            path: "/admin/influencer",
+            label: "Influencers",
+            path: "/admin/influencers",
           },
           {
             label: "Payments & Escrow",
@@ -153,13 +153,11 @@ const getItemIcon = (path) => {
   const iconMap = {
     // Influencer routes
     "/influencer": <DashboardOutlined className="text-[17px]" />,
-    "/influencer/profile": <IdcardOutlined className="text-[17px]" />,
     "/influencer/explore": <CompassOutlined className="text-[17px]" />,
-    "/influencer/collabrations": <TeamOutlined className="text-[17px]" />,
     "/influencer/collaborations": <TeamOutlined className="text-[17px]" />,
     "/influencer/applications": <FileTextOutlined className="text-[17px]" />,
     "/influencer/earnings": <WalletOutlined className="text-[17px]" />,
-    "/influencer/payments": <WalletOutlined className="text-[17px]" />,
+    "/influencer/profile": <IdcardOutlined className="text-[17px]" />,
     "/influencer/settings": <SettingOutlined className="text-[17px]" />,
 
     // Brand routes
@@ -170,7 +168,6 @@ const getItemIcon = (path) => {
     ),
     "/brand/applications": <FileTextOutlined className="text-[17px]" />,
     "/brand/collaborations": <TeamOutlined className="text-[17px]" />,
-    "/brand/collabrations": <TeamOutlined className="text-[17px]" />,
     "/brand/influencers": <UsergroupAddOutlined className="text-[17px]" />,
     "/brand/payments": <WalletOutlined className="text-[17px]" />,
     "/brand/profile": <IdcardOutlined className="text-[17px]" />,
@@ -182,9 +179,8 @@ const getItemIcon = (path) => {
       <FundProjectionScreenOutlined className="text-[17px]" />
     ),
     "/admin/brands": <ShopOutlined className="text-[17px]" />,
-    "/admin/influencer": <TeamOutlined className="text-[17px]" />,
+    "/admin/influencers": <TeamOutlined className="text-[17px]" />,
     "/admin/payments": <WalletOutlined className="text-[17px]" />,
-    "/admin/payment": <WalletOutlined className="text-[17px]" />,
     "/admin/settings": <SettingOutlined className="text-[17px]" />,
   };
 

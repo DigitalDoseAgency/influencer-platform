@@ -391,7 +391,7 @@ export default function AdminDashboard() {
               {stats.totalBrands} Brands
             </Link>
             <span>•</span>
-            <Link to="/admin/influencer" className="hover:text-purple-600 underline">
+            <Link to="/admin/influencers" className="hover:text-purple-600 underline">
               {stats.totalInfluencers} Creators
             </Link>
           </div>
@@ -441,7 +441,7 @@ export default function AdminDashboard() {
             </span>
           </div>
           <div className="mt-2 text-xs text-slate-500 flex items-center justify-between">
-            <Link to="/admin/influencer" className="text-purple-600 hover:text-purple-700 font-semibold underline">
+            <Link to="/admin/influencers" className="text-purple-600 hover:text-purple-700 font-semibold underline">
               Manage Verifications →
             </Link>
           </div>
@@ -574,7 +574,7 @@ export default function AdminDashboard() {
             </div>
 
             <Link
-              to="/admin/influencer"
+              to="/admin/influencers"
               className="text-xs font-bold text-purple-600 hover:text-purple-700 underline shrink-0"
             >
               Manage Users →

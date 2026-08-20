@@ -218,7 +218,9 @@ export const getAllBrands = async (req, res) => {
       .lean();
 
     const userIds = brandUsers.map((u) => u._id);
-    const profiles = await BrandProfile.find({ userId: { $in: userIds } }).lean();
+    const profiles = await BrandProfile.find({
+      userId: { $in: userIds },
+    }).lean();
     const profileMap = new Map();
     profiles.forEach((p) => profileMap.set(p.userId.toString(), p));
 
@@ -237,12 +239,17 @@ export const getAllBrands = async (req, res) => {
         _id: c._id,
         title: c.name,
         name: c.name,
-        budget: Number(c.budget?.max) || Number(c.budget?.min) || Number(c.budget) || 0,
+        budget:
+          Number(c.budget?.max) ||
+          Number(c.budget?.min) ||
+          Number(c.budget) ||
+          0,
         platforms: c.platforms || [],
         status: c.status || "active",
       });
 
-      const bVal = Number(c.budget?.max) || Number(c.budget?.min) || Number(c.budget) || 0;
+      const bVal =
+        Number(c.budget?.max) || Number(c.budget?.min) || Number(c.budget) || 0;
       budgetMap.set(bId, (budgetMap.get(bId) || 0) + bVal);
     });
 

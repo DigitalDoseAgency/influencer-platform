@@ -8,7 +8,11 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     react(),
-    babel({ presets: [reactCompilerPreset()] }),
+    babel({
+      include: [/\.[jt]sx?$/],
+      exclude: [/node_modules/],
+      presets: [reactCompilerPreset()],
+    }),
   ],
   resolve: {
     alias: {
@@ -21,9 +25,43 @@ export default defineConfig({
       "@context": "/src/context",
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules")) {
+            if (
+              id.includes("react") ||
+              id.includes("react-dom") ||
+              id.includes("react-router") ||
+              id.includes("zustand")
+            ) {
+              return "vendor-react";
+            }
+            if (
+              id.includes("antd") ||
+              id.includes("@ant-design") ||
+              id.includes("rc-")
+            ) {
+              return "vendor-antd";
+            }
+            if (
+              id.includes("recharts") ||
+              id.includes("d3-") ||
+              id.includes("victory-vendor")
+            ) {
+              return "vendor-charts";
+            }
+            return "vendor";
+          }
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       "/api": "http://localhost:3000",
     },
   },
 });
+

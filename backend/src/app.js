@@ -12,6 +12,7 @@ import influencerRouter from "./routes/influencer.routes.js";
 import influencerTaskRouter from "./routes/influencerTask.route.js";
 import collaborationRouter from "./routes/collaboration.route.js";
 import brandRouter from "./routes/brand.route.js";
+import metaRouter from "./routes/meta.route.js";
 
 const app = express();
 const dir = "./uploads";
@@ -39,6 +40,7 @@ app.use("/api/v1/influencer", influencerRouter);
 app.use("/api/v1/influencer-tasks", influencerTaskRouter);
 app.use("/api/v1/collaborations", collaborationRouter);
 app.use("/api/v1/brand", brandRouter);
+app.use("/api/v1/meta", metaRouter);
 
 // Static uploads and production client build
 app.use("/uploads", express.static(path.resolve(dir)));

@@ -1,7 +1,7 @@
 export const SERVER_HOST = import.meta.env.VITE_SERVER_HOST || "localhost";
 export const SERVER_PORT = import.meta.env.VITE_SERVER_PORT || 3000;
 export const BASE_URL = import.meta.env.PROD
-  ? "https://madosemedia.com/"
+  ? "https://influencer.madosemedia.com"
   : `http://${SERVER_HOST}:${SERVER_PORT}`;
 export const API_PATHS = {
   AUTH: {

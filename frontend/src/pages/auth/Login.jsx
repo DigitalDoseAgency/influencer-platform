@@ -113,11 +113,7 @@ export default function Login() {
           {/* Header & Brand Icon */}
           <div className="text-center mb-7">
             <div className="inline-flex relative mb-4 group cursor-pointer">
-              <img
-                src="public/icon.png"
-                alt="icon"
-                className="w-[120px] h-[40px]"
-              />
+              <img src="/icon.png" alt="icon" className="w-[120px] h-[40px]" />
             </div>
 
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
