@@ -679,7 +679,7 @@ export default function InfluencerProfile() {
   const handleConnectInstagram = async () => {
     setIgConnecting(true);
     window.location.href =
-      "https://www.instagram.com/oauth/authorize?client_id=2110951796524900&redirect_uri=https://influencer.madosemedia.com//api/v1/instagram/callback&response_type=code&scope=instagram_business_basic%2Cinstagram_business_manage_messages%2Cinstagram_business_manage_comments%2Cinstagram_business_content_publish%2Cinstagram_business_manage_insights";
+      "https://www.instagram.com/oauth/authorize?force_reauth=true&client_id=1053864887263523&redirect_uri=https://influencer.madosemedia.com/api/v1/instagram/callback&response_type=code&scope=instagram_business_basic%2Cinstagram_business_manage_messages%2Cinstagram_business_manage_comments%2Cinstagram_business_content_publish%2Cinstagram_business_manage_insights";
   };
 
   // Synchronize Live Instagram Insights
