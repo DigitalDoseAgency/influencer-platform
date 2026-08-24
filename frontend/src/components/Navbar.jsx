@@ -184,10 +184,6 @@ const Navbar = () => {
                   Treat the current data only as sample data for development and
                   testing purposes.
                 </li>
-                <li className="font-bold">
-                  Currently, the API is not connected. Once the API is connect
-                  after real-time data will be available.
-                </li>
               </ul>
             </div>
 

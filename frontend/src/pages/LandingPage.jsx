@@ -108,25 +108,6 @@ export default function LandingPage() {
                 >
                   Login
                 </Link>
-                {/* <Link
-                  to="/register"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-gradient-to-r from-red-600 to-rose-600 rounded-xl shadow-md shadow-red-600/25 hover:shadow-red-600/35 hover:scale-[1.02] active:scale-[0.98] transition-all"
-                >
-                  <span>Sign Up</span>
-                  <svg
-                    className="w-3.5 h-3.5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2.5}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M14 5l7 7m0 0l-7 7m7-7H3"
-                    />
-                  </svg>
-                </Link> */}
               </>
             )}
           </div>
@@ -345,7 +326,7 @@ export default function LandingPage() {
                 />
                 {/* Subtle Bottom Ambient Gradient Overlay on Image */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-                
+
                 {/* Bottom Overlay Creator Tag on Image */}
                 <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-lg flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
