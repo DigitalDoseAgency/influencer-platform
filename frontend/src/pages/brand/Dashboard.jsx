@@ -31,7 +31,9 @@ import {
   UsergroupAddOutlined,
   DollarOutlined,
   EyeOutlined,
+  FireOutlined,
 } from "@ant-design/icons";
+import SocialWall from "@components/SocialWall";
 
 // Helper to format budget safely whether it is a number or object { min, max }
 const formatBudget = (budget) => {
@@ -287,6 +289,53 @@ export default function BrandDashboard() {
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
       .slice(0, 4);
   }, [collaborations]);
+
+  // Aggregate deliverables submitted across tasks for brand Social Wall
+  const latestDeliverables = useMemo(() => {
+    const items = [];
+    tasks.forEach((t) => {
+      const details = t.taskDetails || {};
+      const creatorName = t.influencerId?.name || "Creator";
+      const campName = t.campaignId?.name || t.campaignId?.title || "Campaign";
+
+      const submissions =
+        Array.isArray(details.submissions) && details.submissions.length > 0
+          ? details.submissions
+          : Array.isArray(t.submissions) && t.submissions.length > 0
+          ? t.submissions
+          : [];
+
+      if (submissions.length > 0) {
+        submissions.forEach((s) => {
+          if (s && s.url && typeof s.url === "string" && s.url.trim()) {
+            items.push({
+              title: `${creatorName} — ${details.title || t.title || campName}`,
+              url: s.url.trim(),
+              link: s.url.trim(),
+              platform: s.platform || details.platform || t.platform || "Social Media",
+              description: details.description || t.description || `Deliverable for ${campName}`,
+              influencerName: creatorName,
+              status: t.status || details.status,
+            });
+          }
+        });
+      } else {
+        const u = t.submissionUrl || details.submissionUrl || t.url || details.url;
+        if (u && typeof u === "string" && u.trim()) {
+          items.push({
+            title: `${creatorName} — ${details.title || t.title || campName}`,
+            url: u.trim(),
+            link: u.trim(),
+            platform: details.platform || t.platform || "Social Media",
+            description: details.description || t.description || `Deliverable for ${campName}`,
+            influencerName: creatorName,
+            status: t.status || details.status,
+          });
+        }
+      }
+    });
+    return items;
+  }, [tasks]);
 
   return (
     <div className="min-h-screen bg-slate-50/70 pb-24 font-sans text-slate-900 selection:bg-red-500 selection:text-white">
@@ -716,6 +765,44 @@ export default function BrandDashboard() {
           </div>
         </div>
 
+        {/* Campaign Deliverables & Social Wall Showcase */}
+        {latestDeliverables.length > 0 && (
+          <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <FireOutlined className="text-red-500 text-lg" />
+                  <h3 className="text-lg font-black text-slate-950">
+                    Live Campaign Deliverables & Social Wall
+                  </h3>
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                    {latestDeliverables.length}{" "}
+                    {latestDeliverables.length === 1 ? "Deliverable" : "Deliverables"}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 font-normal">
+                  Real-time interactive gallery of live reels, shorts, and social media deliverables submitted by your creators.
+                </p>
+              </div>
+
+              <Link
+                to="/brand/collaborations"
+                className="text-xs font-bold text-red-600 hover:text-red-700 flex items-center gap-1 shrink-0"
+              >
+                <span>View All Collaborations</span>
+                <ArrowRightOutlined className="text-[10px]" />
+              </Link>
+            </div>
+
+            <SocialWall
+              items={latestDeliverables}
+              title="Campaign Deliverables Social Wall"
+              subtitle="Interactive video and post proof submissions across all your live brand campaigns"
+              showControls={true}
+            />
+          </div>
+        )}
+
         {/* Quick Actions Footer Bar */}
         <div className="bg-white border border-slate-200/90 rounded-3xl p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -727,7 +814,7 @@ export default function BrandDashboard() {
                 Discover Verified Influencers
               </h4>
               <p className="text-[11px] text-slate-500">
-                Browse creators across YouTube, Instagram, TikTok and invite them to your campaigns.
+                Browse creators across YouTube, Instagram, Facebook and invite them to your campaigns.
               </p>
             </div>
           </div>

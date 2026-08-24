@@ -6,7 +6,6 @@ import { message } from "antd";
 import {
   InstagramOutlined,
   YoutubeOutlined,
-  TwitterOutlined,
   LinkedinOutlined,
   FacebookOutlined,
   GlobalOutlined,
@@ -35,21 +34,6 @@ const PLATFORM_ICONS = {
     label: "YouTube",
     color: "text-red-700 bg-red-50 border-red-200",
   },
-  tiktok: {
-    icon: <VideoCameraOutlined className="text-slate-800 text-xs" />,
-    label: "TikTok",
-    color: "text-slate-900 bg-slate-100 border-slate-300",
-  },
-  "x (twitter)": {
-    icon: <TwitterOutlined className="text-sky-500 text-xs" />,
-    label: "X / Twitter",
-    color: "text-sky-700 bg-sky-50 border-sky-200",
-  },
-  twitter: {
-    icon: <TwitterOutlined className="text-sky-500 text-xs" />,
-    label: "Twitter",
-    color: "text-sky-700 bg-sky-50 border-sky-200",
-  },
   linkedin: {
     icon: <LinkedinOutlined className="text-blue-500 text-xs" />,
     label: "LinkedIn",
@@ -74,6 +58,27 @@ const getPlatformInfo = (name = "") => {
   };
 };
 
+// Helper to format budget safely whether it is a number or object { min, max }
+const formatBudget = (budget) => {
+  if (!budget) return "Negotiable";
+  if (typeof budget === "number") return `$${budget.toLocaleString()}`;
+  if (typeof budget === "object") {
+    const rawMin = Number(budget.min) || 0;
+    const rawMax = Number(budget.max) || 0;
+    const min = rawMin > 0 && rawMax > 0 ? Math.min(rawMin, rawMax) : (rawMin || rawMax || 0);
+    const max = rawMin > 0 && rawMax > 0 ? Math.max(rawMin, rawMax) : (rawMax || rawMin || 0);
+    if (min > 0 && max > 0) {
+      return min === max
+        ? `$${min.toLocaleString()}`
+        : `$${min.toLocaleString()} - $${max.toLocaleString()}`;
+    }
+    if (min > 0) return `From $${min.toLocaleString()}`;
+    if (max > 0) return `Up to $${max.toLocaleString()}`;
+    return "Negotiable";
+  }
+  return String(budget);
+};
+
 const Campaings = () => {
   const { user } = useAuthStore();
 
@@ -94,7 +99,6 @@ const Campaings = () => {
   const [applyData, setApplyData] = useState({
     pitch: "",
     proposedDeliverables: "",
-    portfolioSampleUrl: "",
     proposedPrice: "",
   });
   const [submittingApply, setSubmittingApply] = useState(false);
@@ -270,14 +274,13 @@ const Campaings = () => {
   // Open apply modal
   const handleOpenModal = (camp) => {
     setSelectedCampaign(camp);
-    const minBud = camp.budget?.min || 0;
-    const maxBud = camp.budget?.max || minBud;
-    const defaultPrice = maxBud > 0 ? maxBud : minBud > 0 ? minBud : "";
+    const minBud = Number(camp.budget?.min) || 0;
+    const maxBud = Number(camp.budget?.max) || minBud;
+    const defaultPrice = minBud > 0 ? minBud : maxBud > 0 ? maxBud : "";
 
     setApplyData({
       pitch: "",
       proposedDeliverables: (camp.contentTypes || []).join(", "),
-      portfolioSampleUrl: "",
       proposedPrice: defaultPrice ? String(defaultPrice) : "",
     });
     setApplyError("");
@@ -289,7 +292,32 @@ const Campaings = () => {
     if (!selectedCampaign) return;
 
     if (!applyData.pitch.trim()) {
-      setApplyError("Please write a short pitch to introduce your creative ideas.");
+      setApplyError(
+        "Please write a short pitch to introduce your creative ideas.",
+      );
+      return;
+    }
+
+    const priceNum = Number(applyData.proposedPrice);
+    if (isNaN(priceNum) || priceNum <= 0) {
+      setApplyError("Please enter a valid proposed price quote greater than $0.");
+      return;
+    }
+
+    const minBud = Number(selectedCampaign.budget?.min) || 0;
+    const maxBud = Number(selectedCampaign.budget?.max) || 0;
+
+    if (minBud > 0 && priceNum < minBud) {
+      setApplyError(
+        `Proposed price ($${priceNum.toLocaleString()}) cannot be below the campaign minimum budget of $${minBud.toLocaleString()}.`,
+      );
+      return;
+    }
+
+    if (maxBud > 0 && priceNum > maxBud) {
+      setApplyError(
+        `Proposed price ($${priceNum.toLocaleString()}) cannot exceed the campaign maximum budget of $${maxBud.toLocaleString()}.`,
+      );
       return;
     }
 
@@ -303,17 +331,17 @@ const Campaings = () => {
         {
           pitch: applyData.pitch.trim(),
           proposedDeliverables: applyData.proposedDeliverables.trim(),
-          portfolioSampleUrl: applyData.portfolioSampleUrl.trim(),
-          proposedPrice: applyData.proposedPrice
-            ? Number(applyData.proposedPrice)
-            : undefined,
+          proposedPrice: priceNum,
         },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       if (res.data?.success) {
         message.success("Application submitted successfully to the brand!");
-        setMyApplications((prev) => [...prev, res.data.data || { campaignId: campId }]);
+        setMyApplications((prev) => [
+          ...prev,
+          res.data.data || { campaignId: campId },
+        ]);
         setSelectedCampaign(null);
       } else {
         setApplyError(res.data?.message || "Failed to submit application.");
@@ -322,7 +350,7 @@ const Campaings = () => {
       console.error("Apply error:", err);
       setApplyError(
         err.response?.data?.message ||
-          "Failed to submit application. You might have already applied."
+          "Failed to submit application. You might have already applied.",
       );
     } finally {
       setSubmittingApply(false);
@@ -423,8 +451,6 @@ const Campaings = () => {
               <option value="all">All Platforms</option>
               <option value="instagram">Instagram</option>
               <option value="youtube">YouTube</option>
-              <option value="tiktok">TikTok</option>
-              <option value="twitter">X / Twitter</option>
               <option value="linkedin">LinkedIn</option>
               <option value="facebook">Facebook</option>
             </select>
@@ -695,9 +721,7 @@ const Campaings = () => {
                   Budget
                 </span>
                 <span className="text-sm font-black text-emerald-600">
-                  {selectedCampaign.budget?.min > 0 || selectedCampaign.budget?.max > 0
-                    ? `$${selectedCampaign.budget?.min || 0} - $${selectedCampaign.budget?.max || selectedCampaign.budget?.min}`
-                    : "Negotiable"}
+                  {formatBudget(selectedCampaign.budget)}
                 </span>
               </div>
 
@@ -786,42 +810,51 @@ const Campaings = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Your Proposed Price ($)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="e.g. 250"
-                    value={applyData.proposedPrice}
-                    onChange={(e) =>
-                      setApplyData({
-                        ...applyData,
-                        proposedPrice: e.target.value,
-                      })
-                    }
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500 shadow-2xs"
-                  />
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Your Proposed Price ($) *
+                    </label>
+                    <span className="text-[11px] font-bold text-red-600">
+                      {formatBudget(selectedCampaign.budget)}
+                    </span>
+                  </div>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                      $
+                    </span>
+                    <input
+                      type="number"
+                      required
+                      min={
+                        Number(selectedCampaign.budget?.min) || 1
+                      }
+                      max={
+                        Number(selectedCampaign.budget?.max) || undefined
+                      }
+                      placeholder={
+                        Number(selectedCampaign.budget?.min)
+                          ? `Min $${Number(selectedCampaign.budget.min)}`
+                          : "e.g. 250"
+                      }
+                      value={applyData.proposedPrice}
+                      onChange={(e) =>
+                        setApplyData({
+                          ...applyData,
+                          proposedPrice: e.target.value,
+                        })
+                      }
+                      className="w-full pl-7 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500 shadow-2xs"
+                    />
+                  </div>
+                  <p className="text-[10px] text-slate-500 mt-1">
+                    {Number(selectedCampaign.budget?.min) > 0 &&
+                    Number(selectedCampaign.budget?.max) > 0
+                      ? `Quote must be between $${Number(selectedCampaign.budget.min).toLocaleString()} and $${Number(selectedCampaign.budget.max).toLocaleString()}`
+                      : Number(selectedCampaign.budget?.min) > 0
+                      ? `Minimum rate quote: $${Number(selectedCampaign.budget.min).toLocaleString()}`
+                      : "Enter your proposed compensation rate"}
+                  </p>
                 </div>
-              </div>
-
-              {/* Portfolio Sample URL */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Relevant Work / Media Kit Link (Optional)
-                </label>
-                <input
-                  type="url"
-                  placeholder="https://www.instagram.com/p/... or media kit URL"
-                  value={applyData.portfolioSampleUrl}
-                  onChange={(e) =>
-                    setApplyData({
-                      ...applyData,
-                      portfolioSampleUrl: e.target.value,
-                    })
-                  }
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500 shadow-2xs"
-                />
               </div>
 
               {/* Actions */}

@@ -4,6 +4,7 @@ import axios from "axios";
 import { API_PATHS } from "@utils/config";
 import useAuthStore from "@stores/authStore";
 import { Tooltip, message, Popconfirm } from "antd";
+import SocialWall from "@components/SocialWall";
 import {
   RocketOutlined,
   PlusOutlined,
@@ -45,16 +46,6 @@ const PLATFORM_ICONS = {
       <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
     </svg>
   ),
-  TikTok: (
-    <svg className="w-3.5 h-3.5 text-slate-900 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 2.89 3.5 2.72 1.41-.07 2.68-.97 3.18-2.28.24-.58.32-1.21.31-1.84V.02h-.18z" />
-    </svg>
-  ),
-  "X (Twitter)": (
-    <svg className="w-3.5 h-3.5 text-slate-900 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  ),
   LinkedIn: (
     <svg className="w-3.5 h-3.5 text-blue-700 shrink-0" viewBox="0 0 24 24" fill="currentColor">
       <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
@@ -67,7 +58,7 @@ const PLATFORM_ICONS = {
   ),
 };
 
-const ALL_PLATFORMS = ["Instagram", "YouTube", "TikTok", "X (Twitter)", "LinkedIn", "Facebook"];
+const ALL_PLATFORMS = ["Instagram", "YouTube", "LinkedIn", "Facebook"];
 
 const SUGGESTED_CATEGORIES = [
   "Tech & Gadgets",
@@ -92,10 +83,9 @@ const SUGGESTED_DELIVERABLES = [
   "Instagram Story (3+ frames with link)",
   "Dedicated YouTube Video (5-10m)",
   "YouTube Shorts / Reel",
-  "TikTok Video (Viral format)",
   "Carousel Post (5+ slides)",
   "Product Unboxing & Honest Review",
-  "Sponsored Post / Tweet",
+  "Sponsored Brand Article",
 ];
 
 const getPlatformIcon = (platform = "") => {
@@ -125,6 +115,76 @@ const Campaigns = () => {
   const [customDeliverable, setCustomDeliverable] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+
+  // Deliverables Social Wall state for selected campaign
+  const [campaignDeliverables, setCampaignDeliverables] = useState([]);
+  const [loadingDeliverables, setLoadingDeliverables] = useState(false);
+
+  // Fetch campaign deliverables when selectedCampaign changes
+  useEffect(() => {
+    if (!selectedCampaign) {
+      setCampaignDeliverables([]);
+      return;
+    }
+    const campId = selectedCampaign._id || selectedCampaign.id;
+    if (!campId) return;
+
+    const fetchDeliverables = async () => {
+      setLoadingDeliverables(true);
+      try {
+        const res = await axios.get(API_PATHS.TASKS.BY_CAMPAIGN(campId), {
+          withCredentials: true,
+        });
+        if (res.data?.success && Array.isArray(res.data.data)) {
+          const items = [];
+          res.data.data.forEach((t) => {
+            const details = t.taskDetails || {};
+            const submissions =
+              Array.isArray(details.submissions) && details.submissions.length > 0
+                ? details.submissions
+                : Array.isArray(t.submissions) && t.submissions.length > 0
+                ? t.submissions
+                : [];
+
+            if (submissions.length > 0) {
+              submissions.forEach((s) => {
+                if (s && s.url && typeof s.url === "string" && s.url.trim()) {
+                  items.push({
+                    title: details.title || t.title || "Campaign Deliverable",
+                    url: s.url.trim(),
+                    link: s.url.trim(),
+                    platform: s.platform || details.platform || t.platform || "Social Media",
+                    description: details.description || t.description || "",
+                    status: t.status || details.status,
+                    influencerName: t.influencerId?.name || "Creator",
+                  });
+                }
+              });
+            } else {
+              const u = t.submissionUrl || details.submissionUrl || t.url || details.url;
+              if (u && typeof u === "string" && u.trim()) {
+                items.push({
+                  title: details.title || t.title || "Campaign Deliverable",
+                  url: u.trim(),
+                  link: u.trim(),
+                  platform: details.platform || t.platform || "Social Media",
+                  description: details.description || t.description || "",
+                  status: t.status || details.status,
+                  influencerName: t.influencerId?.name || "Creator",
+                });
+              }
+            }
+          });
+          setCampaignDeliverables(items);
+        }
+      } catch (err) {
+        console.warn("Could not fetch campaign deliverables:", err);
+      } finally {
+        setLoadingDeliverables(false);
+      }
+    };
+    fetchDeliverables();
+  }, [selectedCampaign]);
 
   // Fetch campaigns
   const fetchMyCampaigns = async () => {
@@ -1130,6 +1190,36 @@ const Campaigns = () => {
                   </p>
                 </div>
               )}
+
+              {/* Campaign Deliverables & Social Wall */}
+              <div className="space-y-3 pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <FireOutlined className="text-red-500 text-sm" />
+                    <h4 className="font-extrabold text-slate-950 uppercase tracking-wider text-[11px]">
+                      Campaign Deliverables & Social Wall
+                    </h4>
+                    {campaignDeliverables.length > 0 && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                        {campaignDeliverables.length}{" "}
+                        {campaignDeliverables.length === 1 ? "Post" : "Posts"}
+                      </span>
+                    )}
+                  </div>
+                  {loadingDeliverables && (
+                    <span className="text-[10px] text-slate-400 font-medium">
+                      Loading deliverable posts...
+                    </span>
+                  )}
+                </div>
+
+                <SocialWall
+                  items={campaignDeliverables}
+                  title="Campaign Deliverables Feed"
+                  subtitle="Live video and post embeds submitted across collaborations for this campaign brief"
+                  showControls={true}
+                />
+              </div>
             </div>
 
             {/* Modal Footer Actions */}

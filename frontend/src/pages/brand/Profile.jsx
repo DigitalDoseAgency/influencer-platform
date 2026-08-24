@@ -102,7 +102,7 @@ const BrandProfile = () => {
         profile: {
           companyName: user?.name || "Acme Brand Corporation",
           description:
-            "Leading consumer lifestyle & tech enterprise creating premium products. We collaborate with creative influencers across Instagram, YouTube, and TikTok to launch high-converting marketing campaigns.",
+            "Leading consumer lifestyle & tech enterprise creating premium products. We collaborate with creative influencers across Instagram, YouTube, and Facebook to launch high-converting marketing campaigns.",
           location: "San Francisco, CA, USA",
           contactPhone: "+1 (555) 349-2810",
           Image: user?.profileImage || "",

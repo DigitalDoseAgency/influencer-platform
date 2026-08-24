@@ -16,7 +16,6 @@ import {
   GlobalOutlined,
   YoutubeOutlined,
   InstagramOutlined,
-  TwitterOutlined,
   FacebookOutlined,
   TagOutlined,
   UserOutlined,
@@ -33,18 +32,6 @@ import {
   SendOutlined,
 } from "@ant-design/icons";
 
-// TikTok Icon SVG Component
-const TikTokIcon = ({ className = "text-[12px]" }) => (
-  <svg
-    className={`inline-block fill-current ${className}`}
-    width="1em"
-    height="1em"
-    viewBox="0 0 24 24"
-  >
-    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 3 15.68 6.34 6.34 0 0 0 9.35 22a6.33 6.33 0 0 0 6.33-6.33V9.05a8.16 8.16 0 0 0 4.91 1.64V7.24a4.88 4.88 0 0 1-1-.55z" />
-  </svg>
-);
-
 // Platform icons & badges configuration
 const getPlatformConfig = (platform = "") => {
   const key = (platform || "").toLowerCase().trim();
@@ -60,20 +47,6 @@ const getPlatformConfig = (platform = "") => {
       icon: <YoutubeOutlined className="text-red-600" />,
       label: "YouTube",
       bg: "bg-red-50 text-red-700 border-red-200/80",
-    };
-  }
-  if (key.includes("tiktok")) {
-    return {
-      icon: <TikTokIcon className="text-slate-800" />,
-      label: "TikTok",
-      bg: "bg-slate-100 text-slate-800 border-slate-300",
-    };
-  }
-  if (key.includes("twitter") || key === "x" || key.includes("x (twitter)")) {
-    return {
-      icon: <TwitterOutlined className="text-sky-600" />,
-      label: "X",
-      bg: "bg-sky-50 text-sky-700 border-sky-200/80",
     };
   }
   if (key.includes("facebook") || key.includes("fb")) {
@@ -647,7 +620,7 @@ export default function AdminCampaigns() {
                   <span>Influencer Task Submissions & Deliverables Workflow</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Track live deliverable links (YouTube video proofs, Instagram reels, TikTok posts) and brand review statuses.
+                  Track live deliverable links (YouTube video proofs, Instagram reels, social posts) and brand review statuses.
                 </p>
               </div>
               <span className="text-xs font-bold text-slate-400">
@@ -1089,8 +1062,7 @@ export default function AdminCampaigns() {
               <option value="all">All Channels</option>
               <option value="instagram">Instagram</option>
               <option value="youtube">YouTube</option>
-              <option value="tiktok">TikTok</option>
-              <option value="twitter">X (Twitter)</option>
+              <option value="facebook">Facebook</option>
             </select>
 
             {/* Reset Button */}

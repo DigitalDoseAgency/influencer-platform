@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import { InfluencerProfile } from "../models/influencerProfile.model.js";
 import { User } from "../models/user.model.js";
+import { InstagramAccount } from "../models/instagramAccount.model.js";
+import { YoutubeAccount } from "../models/youtubeAccount.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 
 /**
@@ -114,23 +116,65 @@ export const getInfluencerProfile = async (req, res) => {
     let profile = await InfluencerProfile.findOne({ userId }).populate(
       "userId",
       "name email profileImage role status",
-    );
+    ).lean();
 
     // If profile hasn't been created yet, create a default one
     if (!profile) {
-      profile = await InfluencerProfile.create({ userId });
-      profile = await InfluencerProfile.findById(profile._id).populate(
+      const newProf = await InfluencerProfile.create({ userId });
+      profile = await InfluencerProfile.findById(newProf._id).populate(
         "userId",
         "name email profileImage role status",
-      );
+      ).lean();
     }
 
-    const profileComplete = checkIsProfileComplete(profile);
+    // Fetch linked InstagramAccount
+    const igAccount = await InstagramAccount.findOne({
+      userId,
+      isConnected: true,
+    })
+      .select("-accessToken")
+      .lean();
+
+    // Fetch linked YoutubeAccount
+    const ytAccount = await YoutubeAccount.findOne({
+      userId,
+      isConnected: true,
+    }).lean();
+
+    const profileData = {
+      ...profile,
+      isInstagramConnected: Boolean(igAccount?.isConnected),
+      instagramAccount: igAccount || null,
+      instagram: {
+        username: igAccount?.username || "",
+        followers: igAccount?.followersCount ?? 0,
+        avgViews: igAccount?.avgViews ?? igAccount?.insights?.avgViews ?? 0,
+        engagementRate: igAccount?.engagementRate ?? igAccount?.insights?.engagementRate ?? 0,
+        avgLikes: igAccount?.avgLikes ?? igAccount?.insights?.avgLikes ?? 0,
+        avgComments: igAccount?.avgComments ?? igAccount?.insights?.avgComments ?? 0,
+      },
+      isYoutubeConnected: Boolean(ytAccount?.isConnected),
+      youtubeAccount: ytAccount || null,
+      youtube: ytAccount
+        ? {
+            channel: ytAccount.handle || ytAccount.title || "",
+            subscribers: ytAccount.subscriberCount ?? 0,
+            avgViews: ytAccount.avgViews ?? 0,
+            engagementRate: ytAccount.engagementRate ?? 0,
+            avgLikes: ytAccount.avgLikes ?? 0,
+            avgComments: ytAccount.avgComments ?? 0,
+            videoCount: ytAccount.videoCount ?? 0,
+            viewCount: ytAccount.viewCount ?? 0,
+          }
+        : null,
+    };
+
+    const profileComplete = checkIsProfileComplete(profileData);
 
     return res.status(200).json({
       success: true,
       profileComplete,
-      data: profile,
+      data: profileData,
     });
   } catch (error) {
     console.error("Error fetching influencer profile:", error);
@@ -233,10 +277,6 @@ export const updateInfluencerProfile = async (req, res) => {
       categories,
       location,
       languages,
-      instagram,
-      youtube,
-      tiktok,
-      X,
       facebook,
       pricing,
       availability,
@@ -300,10 +340,6 @@ export const updateInfluencerProfile = async (req, res) => {
       return field;
     };
 
-    if (instagram !== undefined) updateFields.instagram = parseJsonField(instagram);
-    if (youtube !== undefined) updateFields.youtube = parseJsonField(youtube);
-    if (tiktok !== undefined) updateFields.tiktok = parseJsonField(tiktok);
-    if (X !== undefined) updateFields.X = parseJsonField(X);
     if (facebook !== undefined) updateFields.facebook = parseJsonField(facebook);
     if (profileImageUrl !== undefined) updateFields.profileImage = profileImageUrl;
     if (pricing !== undefined) updateFields.pricing = parseJsonField(pricing);
@@ -375,9 +411,35 @@ export const getVerifiedInfluencers = async (req, res) => {
       profileMap.set(p.userId.toString(), p);
     });
 
-    // 3. Combine user info with profile data
+    // 3. Fetch connected Instagram accounts
+    const igAccounts = await InstagramAccount.find({
+      userId: { $in: userIds },
+      isConnected: true,
+    })
+      .select("-accessToken")
+      .lean();
+
+    const igMap = new Map();
+    igAccounts.forEach((ig) => {
+      igMap.set(ig.userId.toString(), ig);
+    });
+
+    // 4. Fetch connected YouTube accounts
+    const ytAccounts = await YoutubeAccount.find({
+      userId: { $in: userIds },
+      isConnected: true,
+    }).lean();
+
+    const ytMap = new Map();
+    ytAccounts.forEach((yt) => {
+      ytMap.set(yt.userId.toString(), yt);
+    });
+
+    // 5. Combine user info with profile data, Instagram, and YouTube accounts
     const combined = users.map((user) => {
       const p = profileMap.get(user._id.toString()) || {};
+      const ig = igMap.get(user._id.toString());
+      const yt = ytMap.get(user._id.toString());
       return {
         _id: p._id || user._id,
         id: p._id || user._id,
@@ -393,10 +455,30 @@ export const getVerifiedInfluencers = async (req, res) => {
           : [],
         location: p.location || "",
         languages: Array.isArray(p.languages) ? p.languages : [],
-        instagram: p.instagram || { username: "", followers: 0, engagementRate: 0 },
-        youtube: p.youtube || { channel: "", subscribers: 0, engagementRate: 0 },
-        tiktok: p.tiktok || { username: "", followers: 0 },
-        X: p.X || { username: "", followers: 0 },
+        isInstagramConnected: Boolean(ig?.isConnected),
+        instagramAccount: ig || null,
+        instagram: {
+          username: ig?.username || "",
+          followers: ig?.followersCount ?? 0,
+          avgViews: ig?.avgViews ?? ig?.insights?.avgViews ?? 0,
+          engagementRate: ig?.engagementRate ?? ig?.insights?.engagementRate ?? 0,
+          avgLikes: ig?.avgLikes ?? ig?.insights?.avgLikes ?? 0,
+          avgComments: ig?.avgComments ?? ig?.insights?.avgComments ?? 0,
+        },
+        isYoutubeConnected: Boolean(yt?.isConnected),
+        youtubeAccount: yt || null,
+        youtube: yt
+          ? {
+              channel: yt.handle || yt.title || "",
+              subscribers: yt.subscriberCount ?? 0,
+              avgViews: yt.avgViews ?? 0,
+              engagementRate: yt.engagementRate ?? 0,
+              avgLikes: yt.avgLikes ?? 0,
+              avgComments: yt.avgComments ?? 0,
+              videoCount: yt.videoCount ?? 0,
+              viewCount: yt.viewCount ?? 0,
+            }
+          : null,
         facebook: p.facebook || { followers: 0 },
         pricing: p.pricing || { post: 0, reel: 0, story: 0 },
         availability: p.availability !== undefined ? p.availability : true,
@@ -460,6 +542,21 @@ export const getInfluencerById = async (req, res) => {
 
     const p = profile || {};
     const userData = user || {};
+    const targetUserId = userData._id || p.userId?._id || p.userId || id;
+
+    // Fetch connected InstagramAccount
+    const igAccount = await InstagramAccount.findOne({
+      userId: targetUserId,
+      isConnected: true,
+    })
+      .select("-accessToken")
+      .lean();
+
+    // Fetch connected YoutubeAccount
+    const ytAccount = await YoutubeAccount.findOne({
+      userId: targetUserId,
+      isConnected: true,
+    }).lean();
 
     const combined = {
       _id: p._id || userData._id,
@@ -476,10 +573,30 @@ export const getInfluencerById = async (req, res) => {
         : [],
       location: p.location || "",
       languages: Array.isArray(p.languages) ? p.languages : [],
-      instagram: p.instagram || { username: "", followers: 0, engagementRate: 0 },
-      youtube: p.youtube || { channel: "", subscribers: 0, engagementRate: 0 },
-      tiktok: p.tiktok || { username: "", followers: 0 },
-      X: p.X || { username: "", followers: 0 },
+      isInstagramConnected: Boolean(igAccount?.isConnected),
+      instagramAccount: igAccount || null,
+      instagram: {
+        username: igAccount?.username || "",
+        followers: igAccount?.followersCount ?? 0,
+        avgViews: igAccount?.avgViews ?? igAccount?.insights?.avgViews ?? 0,
+        engagementRate: igAccount?.engagementRate ?? igAccount?.insights?.engagementRate ?? 0,
+        avgLikes: igAccount?.avgLikes ?? igAccount?.insights?.avgLikes ?? 0,
+        avgComments: igAccount?.avgComments ?? igAccount?.insights?.avgComments ?? 0,
+      },
+      isYoutubeConnected: Boolean(ytAccount?.isConnected),
+      youtubeAccount: ytAccount || null,
+      youtube: ytAccount
+        ? {
+            channel: ytAccount.handle || ytAccount.title || "",
+            subscribers: ytAccount.subscriberCount ?? 0,
+            avgViews: ytAccount.avgViews ?? 0,
+            engagementRate: ytAccount.engagementRate ?? 0,
+            avgLikes: ytAccount.avgLikes ?? 0,
+            avgComments: ytAccount.avgComments ?? 0,
+            videoCount: ytAccount.videoCount ?? 0,
+            viewCount: ytAccount.viewCount ?? 0,
+          }
+        : null,
       facebook: p.facebook || { followers: 0 },
       pricing: p.pricing || { post: 0, reel: 0, story: 0 },
       availability: p.availability !== undefined ? p.availability : true,

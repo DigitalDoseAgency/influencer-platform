@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { Campaign } from "../models/campaign.model.js";
 import { CampaignApplication } from "../models/campaignApplication.model.js";
 import { BrandProfile } from "../models/brandProfile.model.js";
+import { InfluencerProfile } from "../models/influencerProfile.model.js";
 import { User } from "../models/user.model.js";
 import { Collaboration } from "../models/collaboration.model.js";
 import { InfluencerTask } from "../models/influencerTask.model.js";
@@ -112,15 +113,32 @@ export const getCampaignById = async (req, res) => {
         id: app._id,
         influencer: {
           name: u.name || "Influencer",
-          handle: ip.instagram?.username ? `@${ip.instagram.username}` : u.name ? `@${u.name.toLowerCase().replace(/\s+/g, "")}` : "@creator",
+          handle: ip.instagram?.username
+            ? `@${ip.instagram.username}`
+            : u.name
+              ? `@${u.name.toLowerCase().replace(/\s+/g, "")}`
+              : "@creator",
           avatar: ip.profileImage || u.profileImage || "",
-          category: Array.isArray(ip.category) ? ip.category : ip.category ? [ip.category] : [],
-          followers: ip.instagram?.followers ? `${Math.round(ip.instagram.followers / 1000)}K` : "—",
+          category: Array.isArray(ip.category)
+            ? ip.category
+            : ip.category
+              ? [ip.category]
+              : [],
+          followers: ip.instagram?.followers
+            ? `${Math.round(ip.instagram.followers / 1000)}K`
+            : "—",
         },
         proposedPrice: app.proposedPrice || 0,
         status: app.status || "pending",
-        pitch: app.message || app.pitch || "Ready to execute high-impact creator deliverable.",
-        portfolioUrl: ip.instagram?.username ? `https://instagram.com/${ip.instagram.username}` : ip.youtube?.channel ? `https://youtube.com/${ip.youtube.channel}` : "",
+        pitch:
+          app.message ||
+          app.pitch ||
+          "Ready to execute high-impact creator deliverable.",
+        portfolioUrl: ip.instagram?.username
+          ? `https://instagram.com/${ip.instagram.username}`
+          : ip.youtube?.channel
+            ? `https://youtube.com/${ip.youtube.channel}`
+            : "",
         appliedAt: app.appliedAt || app.createdAt,
       };
     });
@@ -223,7 +241,10 @@ export const createCampaign = async (req, res) => {
     if (Array.isArray(platforms)) {
       normalizedPlatforms = platforms.map((p) => p.trim()).filter(Boolean);
     } else if (typeof platforms === "string" && platforms.trim()) {
-      normalizedPlatforms = platforms.split(",").map((p) => p.trim()).filter(Boolean);
+      normalizedPlatforms = platforms
+        .split(",")
+        .map((p) => p.trim())
+        .filter(Boolean);
     } else if (platform && typeof platform === "string") {
       normalizedPlatforms = [platform.trim()];
     }
@@ -231,7 +252,9 @@ export const createCampaign = async (req, res) => {
     // Normalize contentTypes
     let normalizedContentTypes = [];
     if (Array.isArray(contentTypes)) {
-      normalizedContentTypes = contentTypes.map((c) => c.trim()).filter(Boolean);
+      normalizedContentTypes = contentTypes
+        .map((c) => c.trim())
+        .filter(Boolean);
     } else if (deliverables && typeof deliverables === "string") {
       normalizedContentTypes = [deliverables.trim()];
     }
@@ -259,7 +282,10 @@ export const createCampaign = async (req, res) => {
       targetAudience: (targetAudience || "").trim(),
       startDate: startDate ? new Date(startDate) : undefined,
       endDate: endDate || timeline ? new Date(endDate || timeline) : undefined,
-      applicationDeadline: applicationDeadline || deadline ? new Date(applicationDeadline || deadline) : undefined,
+      applicationDeadline:
+        applicationDeadline || deadline
+          ? new Date(applicationDeadline || deadline)
+          : undefined,
       status: status || "active",
     });
 
@@ -335,12 +361,17 @@ export const updateCampaign = async (req, res) => {
     if (description !== undefined) campaign.description = description.trim();
     if (category !== undefined) campaign.category = category.trim();
     if (requirements !== undefined) campaign.requirements = requirements.trim();
-    if (targetAudience !== undefined) campaign.targetAudience = targetAudience.trim();
+    if (targetAudience !== undefined)
+      campaign.targetAudience = targetAudience.trim();
     if (status !== undefined) campaign.status = status;
-    if (startDate !== undefined) campaign.startDate = startDate ? new Date(startDate) : undefined;
-    if (endDate !== undefined) campaign.endDate = endDate ? new Date(endDate) : undefined;
+    if (startDate !== undefined)
+      campaign.startDate = startDate ? new Date(startDate) : undefined;
+    if (endDate !== undefined)
+      campaign.endDate = endDate ? new Date(endDate) : undefined;
     if (applicationDeadline !== undefined) {
-      campaign.applicationDeadline = applicationDeadline ? new Date(applicationDeadline) : undefined;
+      campaign.applicationDeadline = applicationDeadline
+        ? new Date(applicationDeadline)
+        : undefined;
     }
 
     if (budget !== undefined) {
@@ -358,16 +389,22 @@ export const updateCampaign = async (req, res) => {
       campaign.platforms = Array.isArray(platforms)
         ? platforms
         : typeof platforms === "string"
-        ? platforms.split(",").map((p) => p.trim()).filter(Boolean)
-        : [];
+          ? platforms
+              .split(",")
+              .map((p) => p.trim())
+              .filter(Boolean)
+          : [];
     }
 
     if (contentTypes !== undefined) {
       campaign.contentTypes = Array.isArray(contentTypes)
         ? contentTypes
         : typeof contentTypes === "string"
-        ? contentTypes.split(",").map((c) => c.trim()).filter(Boolean)
-        : [];
+          ? contentTypes
+              .split(",")
+              .map((c) => c.trim())
+              .filter(Boolean)
+          : [];
     }
 
     const updatedCampaign = await campaign.save();
@@ -514,7 +551,8 @@ export const applyToCampaign = async (req, res) => {
     if (campaign.status === "completed") {
       return res.status(400).json({
         success: false,
-        message: "This campaign is completed and no longer accepting applications",
+        message:
+          "This campaign is completed and no longer accepting applications",
       });
     }
 
@@ -538,20 +576,49 @@ export const applyToCampaign = async (req, res) => {
       message,
       proposedDeliverables,
       proposed_deliverables,
-      portfolioSampleUrl,
-      portfolio_sample_url,
       proposedPrice,
       proposed_price,
     } = data || {};
+
+    const price = Number(
+      proposedPrice !== undefined ? proposedPrice : proposed_price,
+    );
+
+    if (isNaN(price) || price <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid proposed price quote greater than 0.",
+      });
+    }
+
+    const minBudget = Number(campaign.budget?.min) || 0;
+    const maxBudget = Number(campaign.budget?.max) || 0;
+
+    if (minBudget > 0 && price < minBudget) {
+      return res.status(400).json({
+        success: false,
+        message: `Proposed price ($${price}) cannot be below the campaign minimum budget of $${minBudget}.`,
+      });
+    }
+
+    if (maxBudget > 0 && price > maxBudget) {
+      return res.status(400).json({
+        success: false,
+        message: `Proposed price ($${price}) cannot exceed the campaign maximum budget of $${maxBudget}.`,
+      });
+    }
 
     const application = await CampaignApplication.create({
       campaignId,
       influencerId,
       pitch: (pitch || message || "").trim(),
       message: (message || pitch || "").trim(),
-      proposedDeliverables: (proposedDeliverables || proposed_deliverables || "").trim(),
-      portfolioSampleUrl: (portfolioSampleUrl || portfolio_sample_url || "").trim(),
-      proposedPrice: Number(proposedPrice || proposed_price) || 0,
+      proposedDeliverables: (
+        proposedDeliverables ||
+        proposed_deliverables ||
+        ""
+      ).trim(),
+      proposedPrice: price,
       status: "pending",
       appliedAt: new Date(),
     });
@@ -630,6 +697,7 @@ export const getMyApplications = async (req, res) => {
 export const getBrandApplications = async (req, res) => {
   try {
     const brandId = req.user?._id;
+    const userRole = req.user?.role;
     if (!brandId) {
       return res.status(401).json({
         success: false,
@@ -637,9 +705,24 @@ export const getBrandApplications = async (req, res) => {
       });
     }
 
-    // 1. Find all campaigns owned by this brand
-    const brandCampaigns = await Campaign.find({ brandId })
-      .select("_id name category budget platforms status")
+    let campaignFilter = {};
+    if (userRole === "admin") {
+      if (req.query.brandId && mongoose.Types.ObjectId.isValid(req.query.brandId)) {
+        campaignFilter.brandId = req.query.brandId;
+      }
+      if (req.query.campaignId && mongoose.Types.ObjectId.isValid(req.query.campaignId)) {
+        campaignFilter._id = req.query.campaignId;
+      }
+    } else {
+      campaignFilter.brandId = brandId;
+      if (req.query.campaignId && mongoose.Types.ObjectId.isValid(req.query.campaignId)) {
+        campaignFilter._id = req.query.campaignId;
+      }
+    }
+
+    // 1. Find all campaigns owned by this brand (or matching admin filter)
+    const brandCampaigns = await Campaign.find(campaignFilter)
+      .select("_id name category budget platforms status description")
       .lean();
     const campaignIds = brandCampaigns.map((c) => c._id);
 
@@ -651,35 +734,96 @@ export const getBrandApplications = async (req, res) => {
       });
     }
 
-    // 2. Find all applications for these campaigns
-    const applications = await CampaignApplication.find({
+    const applicationFilter = {
       campaignId: { $in: campaignIds },
-    })
+    };
+    if (req.query.status) {
+      applicationFilter.status = req.query.status;
+    }
+
+    // 2. Find all applications for these campaigns
+    const applications = await CampaignApplication.find(applicationFilter)
       .populate({
         path: "influencerId",
         select: "name email profileImage role status",
       })
       .populate({
         path: "campaignId",
-        select: "name category budget platforms status",
+        select: "name category budget platforms status description",
       })
-      .sort({ appliedAt: -1 })
+      .sort({ appliedAt: -1, createdAt: -1 })
       .lean();
+
+    const influencerUserIds = applications
+      .map((a) => a.influencerId?._id || a.influencerId)
+      .filter(Boolean);
+
+    let infProfileMap = new Map();
+    try {
+      const influencerProfiles = await InfluencerProfile.find({
+        userId: { $in: influencerUserIds },
+      }).lean();
+
+      influencerProfiles.forEach((ip) => {
+        if (ip && ip.userId) {
+          infProfileMap.set(ip.userId.toString(), ip);
+        }
+      });
+    } catch (profileErr) {
+      console.warn("Could not fetch influencer profiles for applications:", profileErr.message);
+    }
 
     return res.status(200).json({
       success: true,
       count: applications.length,
-      data: applications.map((app) => ({
-        ...app,
-        id: app._id,
-        campaign: app.campaignId
+      data: applications.map((app) => {
+        const infId =
+          app.influencerId?._id?.toString() || app.influencerId?.toString();
+        const infProfile = infId ? infProfileMap.get(infId) || null : null;
+
+        const influencerData = app.influencerId
+          ? {
+              ...app.influencerId,
+              id: app.influencerId._id?.toString() || app.influencerId.id,
+              _id: app.influencerId._id?.toString() || app.influencerId.id,
+              name: app.influencerId.name || "Creator",
+              email: app.influencerId.email || "",
+              profileImage:
+                app.influencerId.profileImage ||
+                infProfile?.profileImage ||
+                "",
+              category: infProfile?.category || [],
+              bio: infProfile?.bio || "",
+            }
+          : {
+              name: "Creator",
+              email: "",
+              profileImage: infProfile?.profileImage || "",
+              category: infProfile?.category || [],
+              bio: infProfile?.bio || "",
+            };
+
+        const campaignObj = app.campaignId
           ? {
               ...app.campaignId,
-              id: app.campaignId._id,
-              title: app.campaignId.name,
+              id: app.campaignId._id?.toString() || app.campaignId.id,
+              _id: app.campaignId._id?.toString() || app.campaignId.id,
+              title: app.campaignId.name || "Campaign",
+              name: app.campaignId.name || "Campaign",
             }
-          : null,
-      })),
+          : null;
+
+        return {
+          ...app,
+          id: app._id?.toString() || app.id,
+          _id: app._id?.toString() || app.id,
+          influencerId: influencerData,
+          influencer: influencerData,
+          influencerProfile: infProfile,
+          campaignId: campaignObj,
+          campaign: campaignObj,
+        };
+      }),
     });
   } catch (error) {
     console.error("Error in getBrandApplications:", error);
@@ -722,7 +866,8 @@ export const getCampaignApplications = async (req, res) => {
     ) {
       return res.status(403).json({
         success: false,
-        message: "Forbidden: You are not authorized to view applications for this campaign",
+        message:
+          "Forbidden: You are not authorized to view applications for this campaign",
       });
     }
 
@@ -760,7 +905,7 @@ export const getCampaignApplications = async (req, res) => {
 export const updateApplicationStatus = async (req, res) => {
   try {
     const { applicationId } = req.params;
-    const { status } = req.body;
+    const { status, rejectionReason, reason, feedback } = req.body;
     const userId = req.user?._id;
 
     if (!mongoose.Types.ObjectId.isValid(applicationId)) {
@@ -770,7 +915,13 @@ export const updateApplicationStatus = async (req, res) => {
       });
     }
 
-    const validStatuses = ["pending", "shortlisted", "accepted", "rejected", "withdrawn"];
+    const validStatuses = [
+      "pending",
+      "shortlisted",
+      "accepted",
+      "rejected",
+      "withdrawn",
+    ];
     if (!validStatuses.includes(status)) {
       return res.status(400).json({
         success: false,
@@ -778,7 +929,8 @@ export const updateApplicationStatus = async (req, res) => {
       });
     }
 
-    const application = await CampaignApplication.findById(applicationId).populate("campaignId");
+    const application =
+      await CampaignApplication.findById(applicationId).populate("campaignId");
     if (!application) {
       return res.status(404).json({
         success: false,
@@ -786,8 +938,10 @@ export const updateApplicationStatus = async (req, res) => {
       });
     }
 
-    const isBrand = application.campaignId?.brandId?.toString() === userId.toString();
-    const isApplicant = application.influencerId?.toString() === userId.toString();
+    const isBrand =
+      application.campaignId?.brandId?.toString() === userId.toString();
+    const isApplicant =
+      application.influencerId?.toString() === userId.toString();
     const isAdmin = req.user?.role === "admin";
 
     if (!isBrand && !isAdmin && (!isApplicant || status !== "withdrawn")) {
@@ -798,6 +952,19 @@ export const updateApplicationStatus = async (req, res) => {
     }
 
     application.status = status;
+
+    if (status === "rejected") {
+      const parsedReason = (rejectionReason || reason || feedback || "").trim();
+      if (parsedReason) {
+        application.rejectionReason = parsedReason;
+      }
+      application.rejectedAt = new Date();
+    } else if (status === "accepted" || status === "shortlisted") {
+      // Clear rejection reason if re-evaluated or accepted
+      application.rejectionReason = "";
+      application.rejectedAt = null;
+    }
+
     await application.save();
 
     let collaboration = null;
@@ -843,9 +1010,9 @@ export const updateApplicationStatus = async (req, res) => {
               application.message ||
               `Agreed campaign deliverables: ${taskTitle}`,
             deliverableType:
-              application.campaignId?.contentTypes?.[0] || "Campaign Deliverable",
-            platform:
-              application.campaignId?.platforms?.[0] || "Instagram",
+              application.campaignId?.contentTypes?.[0] ||
+              "Campaign Deliverable",
+            platform: application.campaignId?.platforms?.[0] || "Instagram",
             dueDate: campaignEndDate || null,
             status: "pending",
           },
@@ -863,7 +1030,8 @@ export const updateApplicationStatus = async (req, res) => {
         applicationId: application._id,
       });
       if (existingCollab && existingCollab.status === "active") {
-        existingCollab.status = status === "withdrawn" ? "cancelled" : "rejected";
+        existingCollab.status =
+          status === "withdrawn" ? "cancelled" : "rejected";
         await existingCollab.save();
         collaboration = existingCollab;
       }
@@ -887,7 +1055,6 @@ export const updateApplicationStatus = async (req, res) => {
     });
   }
 };
-
 
 export const getActiveCampaign = async (req, res) => {
   try {

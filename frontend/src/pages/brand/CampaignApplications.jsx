@@ -54,24 +54,6 @@ const PLATFORM_ICONS = {
       <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
     </svg>
   ),
-  TikTok: (
-    <svg
-      className="w-3.5 h-3.5 text-slate-900 shrink-0"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-    >
-      <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 2.89 3.5 2.72 1.41-.07 2.68-.97 3.18-2.28.24-.58.32-1.21.31-1.84V.02h-.18z" />
-    </svg>
-  ),
-  "X (Twitter)": (
-    <svg
-      className="w-3.5 h-3.5 text-slate-900 shrink-0"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-    >
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  ),
   LinkedIn: (
     <svg
       className="w-3.5 h-3.5 text-blue-700 shrink-0"
@@ -121,6 +103,18 @@ const CampaignApplications = () => {
   const [selectedApp, setSelectedApp] = useState(null);
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
 
+  // Reject Modal State
+  const [rejectModalApp, setRejectModalApp] = useState(null);
+  const [rejectionReasonInput, setRejectionReasonInput] = useState("");
+
+  const REJECTION_PRESETS = [
+    "Proposed fee / rate quote is above our campaign budget",
+    "Audience demographic / niche does not match campaign goals",
+    "Content style does not align with our brand aesthetic",
+    "Campaign creator slots for this brief are already full",
+    "Engagement rate or past metrics do not meet current criteria",
+  ];
+
   // Fetch all applications
   const fetchApplications = async () => {
     setLoading(true);
@@ -158,14 +152,24 @@ const CampaignApplications = () => {
   }, [initialCampaignId]);
 
   // Update application status
-  const handleUpdateStatus = async (applicationId, newStatus, e) => {
+  const handleUpdateStatus = async (
+    applicationId,
+    newStatus,
+    e,
+    reason = "",
+  ) => {
     if (e) e.stopPropagation();
 
     setUpdatingStatusId(applicationId);
     try {
+      const payload = { status: newStatus };
+      if (newStatus === "rejected" && reason) {
+        payload.rejectionReason = reason;
+      }
+
       const response = await axios.patch(
         API_PATHS.CAMPAIGN.UPDATE_APPLICATION_STATUS(applicationId),
-        { status: newStatus },
+        payload,
         { withCredentials: true },
       );
 
@@ -173,7 +177,13 @@ const CampaignApplications = () => {
         setApplications((prev) =>
           prev.map((app) =>
             (app._id || app.id) === applicationId
-              ? { ...app, status: newStatus }
+              ? {
+                  ...app,
+                  status: newStatus,
+                  rejectionReason: newStatus === "rejected" ? reason : "",
+                  rejectedAt:
+                    newStatus === "rejected" ? new Date().toISOString() : null,
+                }
               : app,
           ),
         );
@@ -182,7 +192,13 @@ const CampaignApplications = () => {
           selectedApp &&
           (selectedApp._id || selectedApp.id) === applicationId
         ) {
-          setSelectedApp((prev) => ({ ...prev, status: newStatus }));
+          setSelectedApp((prev) => ({
+            ...prev,
+            status: newStatus,
+            rejectionReason: newStatus === "rejected" ? reason : "",
+            rejectedAt:
+              newStatus === "rejected" ? new Date().toISOString() : null,
+          }));
         }
 
         if (newStatus === "accepted") {
@@ -192,7 +208,9 @@ const CampaignApplications = () => {
         } else if (newStatus === "shortlisted") {
           message.info("Creator added to shortlisted candidates.");
         } else if (newStatus === "rejected") {
-          message.warning("Proposal marked as rejected.");
+          message.warning("Proposal rejected and feedback provided.");
+          setRejectModalApp(null);
+          setRejectionReasonInput("");
         } else {
           message.success(`Status updated to ${newStatus}`);
         }
@@ -728,6 +746,17 @@ const CampaignApplications = () => {
                           "
                         </p>
                       </div>
+
+                      {/* Rejection Reason note if rejected */}
+                      {app.status === "rejected" && app.rejectionReason && (
+                        <div className="px-3 py-2 rounded-xl bg-rose-50/90 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
+                          <CloseCircleOutlined className="text-rose-600 mt-0.5 shrink-0" />
+                          <div>
+                            <span className="font-bold">Rejection Reason:</span>{" "}
+                            <span>{app.rejectionReason}</span>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -818,9 +847,11 @@ const CampaignApplications = () => {
 
                         <button
                           type="button"
-                          onClick={(e) =>
-                            handleUpdateStatus(appId, "rejected", e)
-                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setRejectionReasonInput("");
+                            setRejectModalApp(app);
+                          }}
                           disabled={isUpdating}
                           className="px-3 py-2 bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-bold rounded-xl transition-all cursor-pointer disabled:opacity-50"
                         >
@@ -851,9 +882,11 @@ const CampaignApplications = () => {
                         </Popconfirm>
                         <button
                           type="button"
-                          onClick={(e) =>
-                            handleUpdateStatus(appId, "rejected", e)
-                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setRejectionReasonInput("");
+                            setRejectModalApp(app);
+                          }}
                           disabled={isUpdating}
                           className="px-3 py-2 bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-bold rounded-xl transition-all cursor-pointer disabled:opacity-50"
                         >
@@ -957,6 +990,17 @@ const CampaignApplications = () => {
                     <p className="text-xs text-slate-600 line-clamp-3 italic leading-relaxed">
                       "{app.pitch || app.message || "No pitch text provided."}"
                     </p>
+
+                    {/* Rejection reason badge in grid view */}
+                    {app.status === "rejected" && app.rejectionReason && (
+                      <div className="p-2.5 rounded-xl bg-rose-50/90 border border-rose-200 text-[11px] text-rose-800 flex items-start gap-1.5">
+                        <CloseCircleOutlined className="text-rose-600 mt-0.5 shrink-0 text-xs" />
+                        <div className="line-clamp-2">
+                          <span className="font-bold">Reason:</span>{" "}
+                          {app.rejectionReason}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Card Bottom: Fee & Actions */}
@@ -1010,6 +1054,18 @@ const CampaignApplications = () => {
                             className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                           >
                             Accept
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setRejectionReasonInput("");
+                              setRejectModalApp(app);
+                            }}
+                            disabled={isUpdating}
+                            className="py-2 px-3 bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 font-bold text-xs rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            Reject
                           </button>
                         </>
                       )}
@@ -1138,72 +1194,175 @@ const CampaignApplications = () => {
                 </div>
               </div>
 
-              {/* Portfolio Sample URL */}
-              {selectedApp.portfolioSampleUrl && (
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 flex items-center justify-between gap-4">
-                  <div className="min-w-0 flex-1">
-                    <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px] block mb-0.5">
-                      Media Kit & Past Portfolio Link
-                    </span>
-                    <span className="text-slate-800 font-semibold truncate block">
-                      {selectedApp.portfolioSampleUrl}
-                    </span>
+              {/* Rejection Reason Notice if already rejected */}
+              {selectedApp.status === "rejected" &&
+                selectedApp.rejectionReason && (
+                  <div className="p-4 bg-rose-50/90 rounded-2xl border border-rose-200 text-rose-900 space-y-1">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-rose-700">
+                      <CloseCircleOutlined />
+                      <span>Rejection Reason & Feedback</span>
+                    </div>
+                    <p className="text-xs text-rose-800 leading-relaxed font-medium">
+                      {selectedApp.rejectionReason}
+                    </p>
                   </div>
-                  <a
-                    href={selectedApp.portfolioSampleUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5 shrink-0 shadow-2xs"
-                  >
-                    <span>Inspect Link</span>
-                    <LinkOutlined className="text-xs" />
-                  </a>
-                </div>
-              )}
+                )}
             </div>
 
             {/* Modal Action Controls Footer */}
             <div className="p-5 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleUpdateStatus(
-                      selectedApp._id || selectedApp.id,
-                      "shortlisted",
-                    )
-                  }
-                  className="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs rounded-xl border border-blue-200 transition-all cursor-pointer flex items-center gap-1.5"
-                >
-                  <StarOutlined />
-                  <span>Shortlist</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleUpdateStatus(
-                      selectedApp._id || selectedApp.id,
-                      "accepted",
-                    )
-                  }
-                  className="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/25 transition-all cursor-pointer flex items-center gap-1.5"
-                >
-                  <CheckOutlined />
-                  <span>Accept Deal & Contract</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleUpdateStatus(
-                      selectedApp._id || selectedApp.id,
-                      "rejected",
-                    )
-                  }
-                  className="px-3.5 py-2.5 bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 font-bold text-xs rounded-xl transition-all cursor-pointer"
-                >
-                  Reject
-                </button>
+                {selectedApp.status !== "accepted" && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateStatus(
+                        selectedApp._id || selectedApp.id,
+                        "shortlisted",
+                      )
+                    }
+                    className="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs rounded-xl border border-blue-200 transition-all cursor-pointer flex items-center gap-1.5"
+                  >
+                    <StarOutlined />
+                    <span>Shortlist</span>
+                  </button>
+                )}
+                {selectedApp.status !== "accepted" && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateStatus(
+                        selectedApp._id || selectedApp.id,
+                        "accepted",
+                      )
+                    }
+                    className="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/25 transition-all cursor-pointer flex items-center gap-1.5"
+                  >
+                    <CheckOutlined />
+                    <span>Accept Deal & Contract</span>
+                  </button>
+                )}
+                {selectedApp.status !== "rejected" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRejectionReasonInput("");
+                      setRejectModalApp(selectedApp);
+                    }}
+                    className="px-3.5 py-2.5 bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 font-bold text-xs rounded-xl transition-all cursor-pointer"
+                  >
+                    Reject Proposal
+                  </button>
+                )}
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===================== REJECT REASON MODAL ===================== */}
+      {rejectModalApp && (
+        <div
+          className="fixed inset-0 z-60 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setRejectModalApp(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-scale-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shadow-2xs shrink-0">
+                  <CloseCircleOutlined />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-950">
+                    Reject Proposal
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Provide a reason to help{" "}
+                    <span className="font-semibold text-slate-800">
+                      {rejectModalApp.influencerId?.name || "the creator"}
+                    </span>{" "}
+                    understand your feedback.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRejectModalApp(null)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Quick Reason Presets */}
+            <div className="space-y-2">
+              <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                Select Reason Preset
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {REJECTION_PRESETS.map((preset, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setRejectionReasonInput(preset)}
+                    className={`text-[11px] px-2.5 py-1 rounded-lg border font-medium transition-all text-left cursor-pointer ${
+                      rejectionReasonInput === preset
+                        ? "bg-rose-50 border-rose-300 text-rose-800 font-bold shadow-2xs"
+                        : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Custom Reason Textarea */}
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                Feedback & Reason Note *
+              </label>
+              <textarea
+                rows={3}
+                value={rejectionReasonInput}
+                onChange={(e) => setRejectionReasonInput(e.target.value)}
+                placeholder="Explain why this proposal is not suitable (e.g. rate above budget, audience mismatch, slots full)..."
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all font-medium placeholder-slate-400 resize-none"
+              />
+            </div>
+
+            {/* Modal Actions */}
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setRejectModalApp(null);
+                  setRejectionReasonInput("");
+                }}
+                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleUpdateStatus(
+                    rejectModalApp._id || rejectModalApp.id,
+                    "rejected",
+                    null,
+                    rejectionReasonInput.trim() ||
+                      "Proposal did not match current campaign requirements.",
+                  )
+                }
+                disabled={updatingStatusId !== null}
+                className="px-5 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 active:scale-[0.99] rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+              >
+                <CloseOutlined />
+                <span>Confirm Rejection</span>
+              </button>
             </div>
           </div>
         </div>

@@ -27,6 +27,11 @@ const userSchema = new mongoose.Schema(
       },
       required: true,
     },
+    authProvider: {
+      type: String,
+      enum: ["local"],
+      default: "local",
+    },
     profileImage: {
       type: String,
     },
@@ -44,11 +49,12 @@ const userSchema = new mongoose.Schema(
   },
 );
 userSchema.pre("save", async function () {
-  if (!this.isModified("password")) return;
+  if (!this.isModified("password") || !this.password) return;
   this.password = await bcrypt.hash(this.password, 10);
 });
 
 userSchema.methods.isPasswordCorrect = async function (password) {
+  if (!this.password) return false;
   return await bcrypt.compare(password, this.password);
 };
 userSchema.methods.generateAccessToken = function () {

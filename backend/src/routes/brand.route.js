@@ -3,6 +3,7 @@ import {
   getBrandProfile,
   updateBrandProfile,
   uploadBrandImage,
+  getBrandById,
 } from "../controllers/brand.controller.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { upload } from "../middlewares/multer.middleware.js";
@@ -20,5 +21,8 @@ router
 router
   .route("/upload-image")
   .post(upload.single("image"), uploadBrandImage);
+
+// Get single brand details by ID
+router.route("/:id").get(getBrandById);
 
 export default router;

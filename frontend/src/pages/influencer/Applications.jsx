@@ -7,7 +7,6 @@ import { message } from "antd";
 import {
   InstagramOutlined,
   YoutubeOutlined,
-  TwitterOutlined,
   LinkedinOutlined,
   FacebookOutlined,
   GlobalOutlined,
@@ -40,21 +39,6 @@ const PLATFORM_CONFIG = {
     icon: <YoutubeOutlined className="text-red-500 text-xs" />,
     label: "YouTube",
     bg: "bg-red-50 text-red-700 border-red-200",
-  },
-  tiktok: {
-    icon: <VideoCameraOutlined className="text-slate-800 text-xs" />,
-    label: "TikTok",
-    bg: "bg-slate-100 text-slate-800 border-slate-300",
-  },
-  "x (twitter)": {
-    icon: <TwitterOutlined className="text-sky-500 text-xs" />,
-    label: "X / Twitter",
-    bg: "bg-sky-50 text-sky-700 border-sky-200",
-  },
-  twitter: {
-    icon: <TwitterOutlined className="text-sky-500 text-xs" />,
-    label: "Twitter",
-    bg: "bg-sky-50 text-sky-700 border-sky-200",
   },
   linkedin: {
     icon: <LinkedinOutlined className="text-blue-500 text-xs" />,
@@ -95,12 +79,14 @@ const STATUS_CONFIG = {
     badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200/80 shadow-xs",
     dotClass: "bg-indigo-500",
     icon: <StarOutlined className="text-indigo-600 text-xs" />,
-    description: "Great news! You made it to the brand's shortlist for this campaign.",
+    description:
+      "Great news! You made it to the brand's shortlist for this campaign.",
     stepIndex: 2,
   },
   accepted: {
     label: "Accepted",
-    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200/80 shadow-xs",
+    badgeClass:
+      "bg-emerald-50 text-emerald-700 border-emerald-200/80 shadow-xs",
     dotClass: "bg-emerald-500",
     icon: <CheckCircleOutlined className="text-emerald-600 text-xs" />,
     description: "Congratulations! Your application has been accepted.",
@@ -111,7 +97,8 @@ const STATUS_CONFIG = {
     badgeClass: "bg-rose-50 text-rose-700 border-rose-200/80 shadow-xs",
     dotClass: "bg-rose-500",
     icon: <CloseCircleOutlined className="text-rose-600 text-xs" />,
-    description: "The brand has chosen other creators for this specific campaign.",
+    description:
+      "The brand has chosen other creators for this specific campaign.",
     stepIndex: 3,
   },
   withdrawn: {
@@ -193,7 +180,7 @@ const Applications = () => {
       console.error("Error fetching my applications:", err);
       setError(
         err.response?.data?.message ||
-          "Could not fetch applications. Please check your connection."
+          "Could not fetch applications. Please check your connection.",
       );
     } finally {
       setLoading(false);
@@ -211,7 +198,7 @@ const Applications = () => {
       const response = await axios.patch(
         API_PATHS.CAMPAIGN.WITHDRAW_APPLICATION(appId),
         {},
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       if (response.data?.success) {
@@ -221,21 +208,27 @@ const Applications = () => {
           prev.map((item) =>
             item._id === appId || item.id === appId
               ? { ...item, status: "withdrawn" }
-              : item
-          )
+              : item,
+          ),
         );
 
-        if (selectedApp && (selectedApp._id === appId || selectedApp.id === appId)) {
+        if (
+          selectedApp &&
+          (selectedApp._id === appId || selectedApp.id === appId)
+        ) {
           setSelectedApp((prev) => ({ ...prev, status: "withdrawn" }));
         }
         setWithdrawModalApp(null);
       } else {
-        message.error(response.data?.message || "Could not withdraw application.");
+        message.error(
+          response.data?.message || "Could not withdraw application.",
+        );
       }
     } catch (err) {
       console.error("Error withdrawing application:", err);
       message.error(
-        err.response?.data?.message || "Failed to withdraw application. Please try again."
+        err.response?.data?.message ||
+          "Failed to withdraw application. Please try again.",
       );
     } finally {
       setWithdrawingId(null);
@@ -306,10 +299,16 @@ const Applications = () => {
       })
       .sort((a, b) => {
         if (sortBy === "newest") {
-          return new Date(b.appliedAt || b.createdAt || 0) - new Date(a.appliedAt || a.createdAt || 0);
+          return (
+            new Date(b.appliedAt || b.createdAt || 0) -
+            new Date(a.appliedAt || a.createdAt || 0)
+          );
         }
         if (sortBy === "oldest") {
-          return new Date(a.appliedAt || a.createdAt || 0) - new Date(b.appliedAt || b.createdAt || 0);
+          return (
+            new Date(a.appliedAt || a.createdAt || 0) -
+            new Date(b.appliedAt || b.createdAt || 0)
+          );
         }
         if (sortBy === "price_high") {
           return (b.proposedPrice || 0) - (a.proposedPrice || 0);
@@ -331,11 +330,13 @@ const Applications = () => {
               My Applications
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-100">
-              {applications.length} {applications.length === 1 ? "Application" : "Applications"}
+              {applications.length}{" "}
+              {applications.length === 1 ? "Application" : "Applications"}
             </span>
           </div>
           <p className="text-sm text-slate-500 mt-1">
-            Track and manage your submitted pitches, campaign statuses, and brand decisions.
+            Track and manage your submitted pitches, campaign statuses, and
+            brand decisions.
           </p>
         </div>
 
@@ -346,12 +347,16 @@ const Applications = () => {
             className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 transition-all shadow-xs cursor-pointer disabled:opacity-60"
             title="Refresh applications"
           >
-            <ReloadOutlined className={loading ? "animate-spin text-slate-500" : "text-slate-500"} />
+            <ReloadOutlined
+              className={
+                loading ? "animate-spin text-slate-500" : "text-slate-500"
+              }
+            />
             <span>Refresh</span>
           </button>
 
           <Link
-            to="/influencer/explore"
+            to="/influencer/campaigns"
             className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 active:scale-[0.98] transition-all shadow-md shadow-red-500/20"
           >
             <span>Explore Campaigns</span>
@@ -391,8 +396,12 @@ const Applications = () => {
             <span>Under Review</span>
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
           </div>
-          <p className="text-2xl font-bold text-amber-800 mt-2">{stats.pending}</p>
-          <p className="text-[11px] text-amber-600/80 mt-0.5">Awaiting decision</p>
+          <p className="text-2xl font-bold text-amber-800 mt-2">
+            {stats.pending}
+          </p>
+          <p className="text-[11px] text-amber-600/80 mt-0.5">
+            Awaiting decision
+          </p>
         </div>
 
         {/* Shortlisted */}
@@ -408,8 +417,12 @@ const Applications = () => {
             <span>Shortlisted</span>
             <StarOutlined className="text-indigo-600 text-sm" />
           </div>
-          <p className="text-2xl font-bold text-indigo-800 mt-2">{stats.shortlisted}</p>
-          <p className="text-[11px] text-indigo-600/80 mt-0.5">In final selection</p>
+          <p className="text-2xl font-bold text-indigo-800 mt-2">
+            {stats.shortlisted}
+          </p>
+          <p className="text-[11px] text-indigo-600/80 mt-0.5">
+            In final selection
+          </p>
         </div>
 
         {/* Accepted */}
@@ -425,8 +438,12 @@ const Applications = () => {
             <span>Accepted</span>
             <CheckCircleOutlined className="text-emerald-600 text-sm" />
           </div>
-          <p className="text-2xl font-bold text-emerald-800 mt-2">{stats.accepted}</p>
-          <p className="text-[11px] text-emerald-600/80 mt-0.5">Hired & Collaborating</p>
+          <p className="text-2xl font-bold text-emerald-800 mt-2">
+            {stats.accepted}
+          </p>
+          <p className="text-[11px] text-emerald-600/80 mt-0.5">
+            Hired & Collaborating
+          </p>
         </div>
 
         {/* Rejected / Others */}
@@ -442,9 +459,13 @@ const Applications = () => {
             <span>Not Selected</span>
             <CloseCircleOutlined className="text-rose-600 text-sm" />
           </div>
-          <p className="text-2xl font-bold text-rose-800 mt-2">{stats.rejected}</p>
+          <p className="text-2xl font-bold text-rose-800 mt-2">
+            {stats.rejected}
+          </p>
           <p className="text-[11px] text-rose-600/80 mt-0.5">
-            {stats.withdrawn > 0 ? `+${stats.withdrawn} withdrawn` : "Closed applications"}
+            {stats.withdrawn > 0
+              ? `+${stats.withdrawn} withdrawn`
+              : "Closed applications"}
           </p>
         </div>
       </div>
@@ -457,7 +478,11 @@ const Applications = () => {
             {[
               { id: "all", label: "All", count: stats.all },
               { id: "pending", label: "Under Review", count: stats.pending },
-              { id: "shortlisted", label: "Shortlisted", count: stats.shortlisted },
+              {
+                id: "shortlisted",
+                label: "Shortlisted",
+                count: stats.shortlisted,
+              },
               { id: "accepted", label: "Accepted", count: stats.accepted },
               { id: "rejected", label: "Not Selected", count: stats.rejected },
               { id: "withdrawn", label: "Withdrawn", count: stats.withdrawn },
@@ -569,7 +594,9 @@ const Applications = () => {
             <FileTextOutlined className="text-2xl text-rose-600" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">No applications found</h3>
+            <h3 className="text-lg font-bold text-slate-900">
+              No applications found
+            </h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
               {searchTerm || statusFilter !== "all"
                 ? "No applications matched your current filters. Try changing your search query or reset status filter."
@@ -590,7 +617,7 @@ const Applications = () => {
               </button>
             ) : null}
             <Link
-              to="/influencer/explore"
+              to="/influencer/campaigns"
               className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 shadow-sm transition-all"
             >
               Explore Campaigns
@@ -602,13 +629,19 @@ const Applications = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredApplications.map((app) => {
             const rawStatus = (app.status || "pending").toLowerCase();
-            const statusInfo = STATUS_CONFIG[rawStatus] || STATUS_CONFIG.pending;
+            const statusInfo =
+              STATUS_CONFIG[rawStatus] || STATUS_CONFIG.pending;
             const campaign = app.campaign || app.campaignId || {};
-            const campaignTitle = campaign.name || campaign.title || "Untitled Campaign";
+            const campaignTitle =
+              campaign.name || campaign.title || "Untitled Campaign";
             const brandName = campaign.brandId?.name || "Brand Partner";
             const platforms = campaign.platforms || [];
-            const appliedDateFormatted = formatDate(app.appliedAt || app.createdAt);
-            const relativeTime = getRelativeTime(app.appliedAt || app.createdAt);
+            const appliedDateFormatted = formatDate(
+              app.appliedAt || app.createdAt,
+            );
+            const relativeTime = getRelativeTime(
+              app.appliedAt || app.createdAt,
+            );
 
             return (
               <div
@@ -648,7 +681,9 @@ const Applications = () => {
                     <div
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border shrink-0 ${statusInfo.badgeClass}`}
                     >
-                      <span className={`w-1.5 h-1.5 rounded-full ${statusInfo.dotClass}`} />
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${statusInfo.dotClass}`}
+                      />
                       <span>{statusInfo.label}</span>
                     </div>
                   </div>
@@ -675,7 +710,9 @@ const Applications = () => {
                   <div className="mt-3.5 p-3 rounded-xl bg-slate-50/90 border border-slate-100 text-xs text-slate-600 space-y-1.5">
                     {app.proposedDeliverables && (
                       <div className="flex items-start gap-1.5">
-                        <span className="text-slate-400 font-semibold shrink-0">Deliverables:</span>
+                        <span className="text-slate-400 font-semibold shrink-0">
+                          Deliverables:
+                        </span>
                         <span className="text-slate-700 font-medium line-clamp-1">
                           {app.proposedDeliverables}
                         </span>
@@ -686,9 +723,24 @@ const Applications = () => {
                         "{app.pitch || app.message}"
                       </p>
                     ) : (
-                      <p className="text-slate-400 italic">No custom pitch text submitted.</p>
+                      <p className="text-slate-400 italic">
+                        No custom pitch text submitted.
+                      </p>
                     )}
                   </div>
+
+                  {/* Rejection Reason Notice on card */}
+                  {app.status === "rejected" && app.rejectionReason && (
+                    <div className="mt-3 p-3 rounded-xl bg-rose-50/90 border border-rose-200 text-xs text-rose-800 space-y-1">
+                      <div className="flex items-center gap-1.5 font-bold text-rose-700">
+                        <CloseCircleOutlined />
+                        <span>Brand Feedback:</span>
+                      </div>
+                      <p className="font-medium text-rose-900 leading-snug line-clamp-2">
+                        {app.rejectionReason}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Footer: Date applied, Proposed Price, Action */}
@@ -708,16 +760,17 @@ const Applications = () => {
 
                   {/* Right side: Proposed Price & Quick Action */}
                   <div className="flex items-center gap-2">
-                    {app.proposedPrice !== undefined && app.proposedPrice > 0 && (
-                      <div className="text-right">
-                        <span className="text-[10px] font-semibold uppercase text-slate-400 block">
-                          Your Ask
-                        </span>
-                        <span className="text-sm font-bold text-slate-900">
-                          ${Number(app.proposedPrice).toLocaleString()}
-                        </span>
-                      </div>
-                    )}
+                    {app.proposedPrice !== undefined &&
+                      app.proposedPrice > 0 && (
+                        <div className="text-right">
+                          <span className="text-[10px] font-semibold uppercase text-slate-400 block">
+                            Your Ask
+                          </span>
+                          <span className="text-sm font-bold text-slate-900">
+                            ${Number(app.proposedPrice).toLocaleString()}
+                          </span>
+                        </div>
+                      )}
 
                     <button
                       type="button"
@@ -784,8 +837,11 @@ const Applications = () => {
             <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
               {/* Status Banner */}
               {(() => {
-                const rawStatus = (selectedApp.status || "pending").toLowerCase();
-                const statusInfo = STATUS_CONFIG[rawStatus] || STATUS_CONFIG.pending;
+                const rawStatus = (
+                  selectedApp.status || "pending"
+                ).toLowerCase();
+                const statusInfo =
+                  STATUS_CONFIG[rawStatus] || STATUS_CONFIG.pending;
                 return (
                   <div
                     className={`p-4 rounded-2xl border flex items-center justify-between gap-4 ${statusInfo.badgeClass}`}
@@ -795,13 +851,37 @@ const Applications = () => {
                         {statusInfo.icon}
                       </span>
                       <div>
-                        <div className="font-bold text-sm">{statusInfo.label}</div>
-                        <div className="text-xs opacity-90">{statusInfo.description}</div>
+                        <div className="font-bold text-sm">
+                          {statusInfo.label}
+                        </div>
+                        <div className="text-xs opacity-90">
+                          {statusInfo.description}
+                        </div>
                       </div>
                     </div>
                   </div>
                 );
               })()}
+
+              {/* Rejection Reason & Feedback Alert */}
+              {selectedApp.status === "rejected" &&
+                selectedApp.rejectionReason && (
+                  <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 space-y-1.5 shadow-2xs">
+                    <div className="flex items-center gap-2 font-bold text-sm text-rose-700">
+                      <CloseCircleOutlined className="text-base" />
+                      <span>Brand Rejection Reason & Feedback</span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-rose-800 leading-relaxed font-medium bg-white/70 p-3 rounded-xl border border-rose-100">
+                      "{selectedApp.rejectionReason}"
+                    </p>
+                    {selectedApp.rejectedAt && (
+                      <span className="text-[10px] text-rose-500 font-semibold block pt-1">
+                        Feedback received on{" "}
+                        {formatDate(selectedApp.rejectedAt)}
+                      </span>
+                    )}
+                  </div>
+                )}
 
               {/* Pitch */}
               <div className="space-y-2">
@@ -809,7 +889,9 @@ const Applications = () => {
                   Your Pitch / Proposal
                 </h4>
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">
-                  {selectedApp.pitch || selectedApp.message || "No pitch message provided."}
+                  {selectedApp.pitch ||
+                    selectedApp.message ||
+                    "No pitch message provided."}
                 </div>
               </div>
 
@@ -825,25 +907,6 @@ const Applications = () => {
                 </div>
               )}
 
-              {/* Portfolio Sample URL */}
-              {selectedApp.portfolioSampleUrl && (
-                <div className="space-y-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Portfolio Sample Link
-                  </h4>
-                  <a
-                    href={selectedApp.portfolioSampleUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-red-600 hover:text-red-700"
-                  >
-                    <LinkOutlined />
-                    <span>{selectedApp.portfolioSampleUrl}</span>
-                    <span>↗</span>
-                  </a>
-                </div>
-              )}
-
               {/* Proposed Price */}
               <div className="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
                 <div>
@@ -856,7 +919,10 @@ const Applications = () => {
                 </div>
 
                 <div className="text-right text-xs text-slate-400">
-                  <span>Applied on {formatDate(selectedApp.appliedAt || selectedApp.createdAt)}</span>
+                  <span>
+                    Applied on{" "}
+                    {formatDate(selectedApp.appliedAt || selectedApp.createdAt)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -901,7 +967,11 @@ const Applications = () => {
                 Cancel
               </button>
               <button
-                onClick={() => handleWithdrawApplication(withdrawModalApp._id || withdrawModalApp.id)}
+                onClick={() =>
+                  handleWithdrawApplication(
+                    withdrawModalApp._id || withdrawModalApp.id,
+                  )
+                }
                 disabled={withdrawingId !== null}
                 className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
               >

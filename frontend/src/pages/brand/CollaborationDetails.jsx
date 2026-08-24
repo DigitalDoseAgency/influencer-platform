@@ -5,6 +5,7 @@ import { API_PATHS } from "@utils/config";
 import useAuthStore from "@stores/authStore";
 import { Tooltip, message, Popconfirm } from "antd";
 import CompleteCollaborationModal from "@components/collaborations/CompleteCollaborationModal";
+import SocialWall, { SocialEmbedCard } from "@components/SocialWall";
 import {
   ThunderboltOutlined,
   CheckCircleFilled,
@@ -39,16 +40,6 @@ const PLATFORM_ICONS = {
   YouTube: (
     <svg className="w-3.5 h-3.5 text-red-600 shrink-0" viewBox="0 0 24 24" fill="currentColor">
       <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-    </svg>
-  ),
-  TikTok: (
-    <svg className="w-3.5 h-3.5 text-slate-900 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 2.89 3.5 2.72 1.41-.07 2.68-.97 3.18-2.28.24-.58.32-1.21.31-1.84V.02h-.18z" />
-    </svg>
-  ),
-  "X (Twitter)": (
-    <svg className="w-3.5 h-3.5 text-slate-900 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   ),
   LinkedIn: (
@@ -274,6 +265,51 @@ const BrandCollaborationDetails = () => {
 
     const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
     return { total, completed, submitted, pending, percentage };
+  }, [tasks]);
+
+  // Extract all submitted deliverables from tasks for the Social Wall
+  const submittedDeliverables = useMemo(() => {
+    const items = [];
+    tasks.forEach((t) => {
+      const details = t.taskDetails || {};
+      const submissions =
+        Array.isArray(details.submissions) && details.submissions.length > 0
+          ? details.submissions
+          : Array.isArray(t.submissions) && t.submissions.length > 0
+          ? t.submissions
+          : [];
+
+      if (submissions.length > 0) {
+        submissions.forEach((sub) => {
+          if (sub && sub.url && typeof sub.url === "string" && sub.url.trim()) {
+            items.push({
+              title: details.title || t.title || "Campaign Deliverable",
+              url: sub.url.trim(),
+              link: sub.url.trim(),
+              platform: sub.platform || details.platform || t.platform || "Social Media",
+              description: details.description || t.description || "",
+              status: t.status || details.status,
+              submittedAt: t.submittedAt || details.submittedAt || t.updatedAt,
+            });
+          }
+        });
+      } else {
+        const singleUrl =
+          t.submissionUrl || details.submissionUrl || t.url || details.url;
+        if (singleUrl && typeof singleUrl === "string" && singleUrl.trim()) {
+          items.push({
+            title: details.title || t.title || "Campaign Deliverable",
+            url: singleUrl.trim(),
+            link: singleUrl.trim(),
+            platform: details.platform || t.platform || "Social Media",
+            description: details.description || t.description || "",
+            status: t.status || details.status,
+            submittedAt: t.submittedAt || details.submittedAt || t.updatedAt,
+          });
+        }
+      }
+    });
+    return items;
   }, [tasks]);
 
   // Status Badge Component
@@ -575,6 +611,32 @@ const BrandCollaborationDetails = () => {
           )}
         </div>
 
+        {/* Campaign Deliverables & Social Wall Showcase */}
+        {submittedDeliverables.length > 0 && (
+          <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <FireOutlined className="text-red-500 text-lg" />
+                  <h2 className="text-xl font-extrabold text-slate-950 tracking-tight">
+                    Campaign Deliverables & Social Wall
+                  </h2>
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                    {submittedDeliverables.length}{" "}
+                    {submittedDeliverables.length === 1 ? "Deliverable" : "Deliverables"}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 font-normal">
+                  Live interactive gallery of videos, reels, and social deliverables submitted by {influencerName}.
+                </p>
+              </div>
+            </div>
+
+            {/* SocialWall Interactive Feed */}
+            <SocialWall items={submittedDeliverables} showControls={true} />
+          </div>
+        )}
+
         {/* Deliverables & Submission Review Section */}
         <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-6">
           <div>
@@ -707,9 +769,9 @@ const BrandCollaborationDetails = () => {
                       {renderTaskStatusBadge(rawStatus)}
                     </div>
 
-                    {/* Submission Deliverable Review Section */}
+                    {/* Submission Deliverable Review Section & Social Wall Preview */}
                     {taskSubmissionUrl ? (
-                      <div className="p-4 rounded-2xl bg-purple-50/70 border border-purple-200/80 text-xs space-y-2">
+                      <div className="p-4 sm:p-5 rounded-2xl bg-purple-50/70 border border-purple-200/80 text-xs space-y-4">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-purple-900 flex items-center gap-1.5 text-xs uppercase tracking-wider">
                             <span>📥</span> Creator Deliverable Submission:
@@ -721,26 +783,53 @@ const BrandCollaborationDetails = () => {
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3">
-                          <a
-                            href={taskSubmissionUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md shadow-purple-600/25 transition-all cursor-pointer"
-                          >
-                            <span>Open Live Deliverable Link</span>
-                            <LinkOutlined className="text-xs" />
-                          </a>
-                          <span className="text-purple-900 text-xs truncate max-w-sm font-mono">
-                            {taskSubmissionUrl}
-                          </span>
-                        </div>
+                        {/* Embedded Deliverable Card Preview */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                          <div className="w-full max-w-sm rounded-2xl overflow-hidden shadow-xs border border-purple-200/80 bg-white">
+                            <SocialEmbedCard
+                              item={{
+                                title: taskTitle,
+                                url: taskSubmissionUrl,
+                                link: taskSubmissionUrl,
+                                platform: taskPlatform,
+                                description: taskDescription,
+                              }}
+                            />
+                          </div>
 
-                        {taskSubmissionNotes && (
-                          <p className="text-purple-950 bg-white/80 p-3 rounded-xl border border-purple-100 italic font-normal leading-relaxed">
-                            "{taskSubmissionNotes}"
-                          </p>
-                        )}
+                          <div className="space-y-3 flex flex-col justify-between h-full">
+                            <div className="space-y-2">
+                              <span className="text-[11px] font-bold text-purple-900 block">
+                                Deliverable Submission Link:
+                              </span>
+                              <div className="p-3 bg-white rounded-xl border border-purple-200 text-xs font-mono text-purple-900 break-all">
+                                {taskSubmissionUrl}
+                              </div>
+                              {taskSubmissionNotes && (
+                                <div className="space-y-1">
+                                  <span className="text-[11px] font-bold text-purple-900 block">
+                                    Creator Submission Notes:
+                                  </span>
+                                  <p className="text-purple-950 bg-white/90 p-3 rounded-xl border border-purple-100 italic font-normal leading-relaxed">
+                                    "{taskSubmissionNotes}"
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+
+                            <div>
+                              <a
+                                href={taskSubmissionUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md shadow-purple-600/25 transition-all cursor-pointer"
+                              >
+                                <span>Open Live Post in New Tab</span>
+                                <LinkOutlined className="text-xs" />
+                              </a>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     ) : (
                       <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs text-slate-500 flex items-center gap-2">

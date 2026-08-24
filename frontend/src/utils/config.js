@@ -40,6 +40,8 @@ export const API_PATHS = {
     MY_TASKS: `/api/v1/influencer-tasks/my-tasks`,
     BY_COLLABORATION: (collabId) =>
       `/api/v1/influencer-tasks/collaboration/${collabId}`,
+    BY_CAMPAIGN: (campId) =>
+      `/api/v1/influencer-tasks?campaignId=${campId}`,
     BY_ID: (id) => `/api/v1/influencer-tasks/${id}`,
     SUBMIT: (id) => `/api/v1/influencer-tasks/${id}/submit`,
     REVIEW: (id) => `/api/v1/influencer-tasks/${id}/review`,
@@ -56,5 +58,20 @@ export const API_PATHS = {
     PROFILE: `/api/v1/brand/profile`,
     UPDATE: `/api/v1/brand/profile`,
     UPLOAD_IMAGE: `/api/v1/brand/upload-image`,
+    BY_ID: (id) => `/api/v1/brand/${id}`,
+  },
+  INSTAGRAM: {
+    AUTH_URL: `/api/v1/instagram/auth-url`,
+    STATUS: `/api/v1/instagram/status`,
+    DISCONNECT: `/api/v1/instagram/disconnect`,
+    SYNC: `/api/v1/instagram/sync`,
+  },
+  YOUTUBE: {
+    CONNECT: `/api/v1/youtube/connect`,
+    PREVIEW: `/api/v1/youtube/preview`,
+    STATUS: `/api/v1/youtube/status`,
+    SYNC: `/api/v1/youtube/sync`,
+    DISCONNECT: `/api/v1/youtube/disconnect`,
+    CHANNEL: (userId) => `/api/v1/youtube/channel/${userId}`,
   },
 };

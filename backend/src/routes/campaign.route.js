@@ -26,6 +26,8 @@ router.route("/create").post(verifyJWT, createCampaign);
 router.route("/my-campaigns").get(verifyJWT, getMyCampaigns);
 router.route("/my-applications").get(verifyJWT, getMyApplications);
 router.route("/brand/applications").get(verifyJWT, getBrandApplications);
+router.route("/brand-applications").get(verifyJWT, getBrandApplications);
+router.route("/applications").get(verifyJWT, getBrandApplications);
 
 // Application status update
 router.route("/application/:applicationId/status").patch(verifyJWT, updateApplicationStatus);

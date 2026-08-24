@@ -5,6 +5,7 @@ import { API_PATHS } from "@utils/config";
 import useAuthStore from "@stores/authStore";
 import { Tooltip, message, Badge } from "antd";
 import CompleteCollaborationModal from "@components/collaborations/CompleteCollaborationModal";
+import SocialWall from "@components/SocialWall";
 import {
   ThunderboltOutlined,
   CheckCircleFilled,
@@ -37,16 +38,6 @@ const PLATFORM_ICONS = {
   YouTube: (
     <svg className="w-3.5 h-3.5 text-red-600 shrink-0" viewBox="0 0 24 24" fill="currentColor">
       <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-    </svg>
-  ),
-  TikTok: (
-    <svg className="w-3.5 h-3.5 text-slate-900 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 2.89 3.5 2.72 1.41-.07 2.68-.97 3.18-2.28.24-.58.32-1.21.31-1.84V.02h-.18z" />
-    </svg>
-  ),
-  "X (Twitter)": (
-    <svg className="w-3.5 h-3.5 text-slate-900 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   ),
   LinkedIn: (
@@ -170,13 +161,18 @@ const BrandCollaborations = () => {
     collaborations.forEach((collab) => {
       counts.totalAgreedAmount += Number(collab.agreedAmount) || 0;
       const s = (collab.status || "active").toLowerCase();
+      const expired = isExpired(collab);
 
-      if (isExpired(collab)) {
+      if (expired) {
         counts.expired++;
       }
 
-      if (s === "active" && !isExpired(collab)) {
-        counts.active++;
+      if (s === "active") {
+        if (!expired) {
+          counts.active++;
+        }
+      } else if (s === "cancelled" || s === "rejected") {
+        counts.cancelled++;
       } else if (counts[s] !== undefined) {
         counts[s]++;
       }
@@ -197,6 +193,8 @@ const BrandCollaborations = () => {
           if (expired || rawStatus !== "active") return false;
         } else if (statusFilter === "expired") {
           if (!expired) return false;
+        } else if (statusFilter === "cancelled") {
+          if (rawStatus !== "cancelled" && rawStatus !== "rejected") return false;
         } else if (statusFilter !== "all") {
           if (rawStatus !== statusFilter) return false;
         }
@@ -243,6 +241,72 @@ const BrandCollaborations = () => {
         return 0;
       });
   }, [collaborations, statusFilter, selectedCampaignId, searchTerm, sortBy]);
+
+  // Aggregate all deliverable items across collaborations for the Social Wall
+  const allDeliverables = useMemo(() => {
+    const items = [];
+    filteredCollaborations.forEach((c) => {
+      const creatorName = c.influencerId?.name || "Creator";
+      const campName = c.campaignId?.name || c.campaign?.name || "Campaign";
+
+      // 1. From tasks array if populated
+      if (Array.isArray(c.tasks) && c.tasks.length > 0) {
+        c.tasks.forEach((t) => {
+          const details = t.taskDetails || {};
+          const submissions =
+            Array.isArray(details.submissions) && details.submissions.length > 0
+              ? details.submissions
+              : Array.isArray(t.submissions) && t.submissions.length > 0
+              ? t.submissions
+              : [];
+
+          if (submissions.length > 0) {
+            submissions.forEach((s) => {
+              if (s && s.url && typeof s.url === "string" && s.url.trim()) {
+                items.push({
+                  title: `${creatorName} — ${details.title || t.title || campName}`,
+                  url: s.url.trim(),
+                  link: s.url.trim(),
+                  platform: s.platform || details.platform || t.platform || "Social Media",
+                  description: details.description || t.description || `Deliverable for ${campName}`,
+                  influencerName: creatorName,
+                  status: t.status || details.status || c.status,
+                });
+              }
+            });
+          } else {
+            const singleUrl = t.submissionUrl || details.submissionUrl || t.url || details.url;
+            if (singleUrl && typeof singleUrl === "string" && singleUrl.trim()) {
+              items.push({
+                title: `${creatorName} — ${details.title || t.title || campName}`,
+                url: singleUrl.trim(),
+                link: singleUrl.trim(),
+                platform: details.platform || t.platform || "Social Media",
+                description: details.description || t.description || `Deliverable for ${campName}`,
+                influencerName: creatorName,
+                status: t.status || details.status || c.status,
+              });
+            }
+          }
+        });
+      }
+
+      // 2. Direct deliverables on collaboration object if any
+      const directUrl = c.submissionUrl || c.workLink || c.deliverableUrl;
+      if (directUrl && typeof directUrl === "string" && directUrl.trim()) {
+        items.push({
+          title: `${creatorName} — ${campName}`,
+          url: directUrl.trim(),
+          link: directUrl.trim(),
+          platform: c.platform || "Social Media",
+          description: `Deliverable submission for ${campName}`,
+          influencerName: creatorName,
+          status: c.status,
+        });
+      }
+    });
+    return items;
+  }, [filteredCollaborations]);
 
   // Status Badge Component
   const renderStatusBadge = (collab) => {
@@ -536,12 +600,12 @@ const BrandCollaborations = () => {
                 )}
               </div>
 
-              {/* View Grid/List toggle */}
+              {/* View Grid/List/SocialWall toggle */}
               <div className="inline-flex rounded-xl border border-slate-200 p-0.5 bg-slate-100/90 shrink-0">
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
-                  className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                  className={`p-1.5 px-2 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 ${
                     viewMode === "grid"
                       ? "bg-white text-slate-900 shadow-2xs"
                       : "text-slate-400 hover:text-slate-700"
@@ -549,11 +613,12 @@ const BrandCollaborations = () => {
                   title="Grid View"
                 >
                   <AppstoreOutlined />
+                  <span className="hidden sm:inline">Grid</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode("list")}
-                  className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                  className={`p-1.5 px-2 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 ${
                     viewMode === "list"
                       ? "bg-white text-slate-900 shadow-2xs"
                       : "text-slate-400 hover:text-slate-700"
@@ -561,6 +626,20 @@ const BrandCollaborations = () => {
                   title="List View"
                 >
                   <BarsOutlined />
+                  <span className="hidden sm:inline">List</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("socialwall")}
+                  className={`p-1.5 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    viewMode === "socialwall"
+                      ? "bg-gradient-to-r from-red-600 to-rose-600 text-white shadow-2xs"
+                      : "text-rose-600 hover:text-rose-700"
+                  }`}
+                  title="Deliverables Social Wall"
+                >
+                  <FireOutlined />
+                  <span>Social Wall</span>
                 </button>
               </div>
             </div>
@@ -656,6 +735,34 @@ const BrandCollaborations = () => {
                 <span>Review Campaign Proposals</span>
               </Link>
             )}
+          </div>
+        ) : viewMode === "socialwall" ? (
+          /* Social Wall View across all filtered collaborations */
+          <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2.5">
+                  <FireOutlined className="text-red-500 text-lg" />
+                  <h3 className="text-lg font-black text-slate-950">
+                    Campaign Deliverables & Social Wall
+                  </h3>
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                    {allDeliverables.length}{" "}
+                    {allDeliverables.length === 1 ? "Deliverable" : "Deliverables"}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 font-normal">
+                  Aggregated interactive showcase of video reels, posts, and proof links across all your creator partnerships.
+                </p>
+              </div>
+            </div>
+
+            <SocialWall
+              items={allDeliverables}
+              title="Campaign Deliverables Feed"
+              subtitle="Interactive live preview of video and social media content submitted by creators"
+              showControls={true}
+            />
           </div>
         ) : viewMode === "grid" ? (
           /* Grid View */
@@ -755,18 +862,50 @@ const BrandCollaborations = () => {
                       </div>
                     </div>
 
-                    {/* Action Button */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/brand/collaborations/${collabId}`);
-                      }}
-                      className="w-full py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-900 hover:text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
-                    >
-                      <span>Manage Tasks & Review</span>
-                      <ArrowRightOutlined className="text-xs" />
-                    </button>
+                    {/* Action Buttons */}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/brand/collaborations/${collabId}`);
+                        }}
+                        className="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-900 hover:text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                      >
+                        <span>Manage Tasks</span>
+                        <ArrowRightOutlined className="text-xs" />
+                      </button>
+
+                      {collab.status !== "completed" ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsEditingPrice(false);
+                            setCompletingCollab(collab);
+                          }}
+                          className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 transition-all shadow-md shadow-emerald-600/20 cursor-pointer flex items-center gap-1"
+                          title="Complete collaboration & finalize payout"
+                        >
+                          <CheckOutlined className="text-xs" />
+                          <span>Settle Payout</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsEditingPrice(true);
+                            setCompletingCollab(collab);
+                          }}
+                          className="px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-950 bg-white hover:bg-slate-50 border border-slate-200 transition-all shadow-2xs cursor-pointer flex items-center gap-1"
+                          title="Adjust final payout amount"
+                        >
+                          <EditOutlined className="text-xs text-slate-500" />
+                          <span>Adjust</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
@@ -865,8 +1004,8 @@ const BrandCollaborations = () => {
                     </div>
                   </div>
 
-                  {/* Right: CTA Button */}
-                  <div className="shrink-0 self-end lg:self-center">
+                  {/* Right: Action Buttons */}
+                  <div className="shrink-0 self-end lg:self-center flex items-center gap-2">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -878,6 +1017,36 @@ const BrandCollaborations = () => {
                       <span>Manage Tasks</span>
                       <ArrowRightOutlined className="text-xs" />
                     </button>
+
+                    {collab.status !== "completed" ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsEditingPrice(false);
+                          setCompletingCollab(collab);
+                        }}
+                        className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all cursor-pointer flex items-center gap-1"
+                        title="Complete collaboration & finalize payout"
+                      >
+                        <CheckOutlined className="text-xs" />
+                        <span>Settle</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsEditingPrice(true);
+                          setCompletingCollab(collab);
+                        }}
+                        className="px-3 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all cursor-pointer flex items-center gap-1"
+                        title="Adjust final payout amount"
+                      >
+                        <EditOutlined className="text-xs text-slate-500" />
+                        <span>Adjust</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -895,10 +1064,18 @@ const BrandCollaborations = () => {
             setCollaborations((prev) =>
               prev.map((c) =>
                 (c._id || c.id) === (updatedData._id || updatedData.id)
-                  ? { ...c, ...updatedData }
+                  ? {
+                      ...c,
+                      ...updatedData,
+                      status: "completed",
+                      finalAmount: updatedData.finalAmount,
+                      completionNotes: updatedData.completionNotes,
+                      completedAt: updatedData.completedAt || new Date(),
+                    }
                   : c
               )
             );
+            setCompletingCollab(null);
           }}
         />
       </div>

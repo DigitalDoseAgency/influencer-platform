@@ -273,11 +273,30 @@ export const getMyCollaborations = async (req, res) => {
 
     const collaborations = await Collaboration.find(filter)
       .populate("campaignId", "name category budget platforms contentTypes requirements status description")
-      .populate("brandId", "name email profileImage")
-      .populate("influencerId", "name email profileImage")
+      .populate("brandId", "name email profileImage role")
+      .populate("influencerId", "name email profileImage role")
       .populate("applicationId", "message proposedPrice proposedDeliverables status")
       .sort({ createdAt: -1 })
       .lean();
+
+    // Fetch related profiles for brands and influencers to enrich details
+    const brandUserIds = collaborations
+      .map((c) => c.brandId?._id || c.brandId)
+      .filter(Boolean);
+    const influencerUserIds = collaborations
+      .map((c) => c.influencerId?._id || c.influencerId)
+      .filter(Boolean);
+
+    const [brandProfiles, influencerProfiles] = await Promise.all([
+      BrandProfile.find({ userId: { $in: brandUserIds } }).lean(),
+      InfluencerProfile.find({ userId: { $in: influencerUserIds } }).lean(),
+    ]);
+
+    const brandProfileMap = new Map();
+    brandProfiles.forEach((bp) => brandProfileMap.set(bp.userId.toString(), bp));
+
+    const infProfileMap = new Map();
+    influencerProfiles.forEach((ip) => infProfileMap.set(ip.userId.toString(), ip));
 
     // Fetch tasks for these collaborations to include influencer work uploads
     const collabIds = collaborations.map((c) => c._id);
@@ -293,11 +312,31 @@ export const getMyCollaborations = async (req, res) => {
     return res.status(200).json({
       success: true,
       count: collaborations.length,
-      data: collaborations.map((collab) => ({
-        ...collab,
-        id: collab._id,
-        tasks: tasksByCollab[collab._id.toString()] || [],
-      })),
+      data: collaborations.map((collab) => {
+        const bId = collab.brandId?._id?.toString() || collab.brandId?.toString();
+        const infId = collab.influencerId?._id?.toString() || collab.influencerId?.toString();
+        const infProfile = infId ? infProfileMap.get(infId) || null : null;
+        const bProfile = bId ? brandProfileMap.get(bId) || null : null;
+
+        const influencerData = collab.influencerId
+          ? {
+              ...collab.influencerId,
+              profileImage:
+                collab.influencerId.profileImage ||
+                infProfile?.profileImage ||
+                "",
+            }
+          : null;
+
+        return {
+          ...collab,
+          id: collab._id,
+          influencerId: influencerData,
+          brandProfile: bProfile,
+          influencerProfile: infProfile,
+          tasks: tasksByCollab[collab._id.toString()] || [],
+        };
+      }),
     });
   } catch (error) {
     console.error("Error in getMyCollaborations:", error);

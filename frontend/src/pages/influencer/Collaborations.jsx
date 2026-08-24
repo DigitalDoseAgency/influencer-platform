@@ -6,7 +6,6 @@ import useAuthStore from "@stores/authStore";
 import {
   InstagramOutlined,
   YoutubeOutlined,
-  TwitterOutlined,
   LinkedinOutlined,
   FacebookOutlined,
   GlobalOutlined,
@@ -40,21 +39,6 @@ const PLATFORM_CONFIG = {
     label: "YouTube",
     bg: "bg-red-50 text-red-700 border-red-200",
   },
-  tiktok: {
-    icon: <VideoCameraOutlined className="text-slate-800 text-xs" />,
-    label: "TikTok",
-    bg: "bg-slate-100 text-slate-800 border-slate-300",
-  },
-  "x (twitter)": {
-    icon: <TwitterOutlined className="text-sky-500 text-xs" />,
-    label: "X / Twitter",
-    bg: "bg-sky-50 text-sky-700 border-sky-200",
-  },
-  twitter: {
-    icon: <TwitterOutlined className="text-sky-500 text-xs" />,
-    label: "Twitter",
-    bg: "bg-sky-50 text-sky-700 border-sky-200",
-  },
   linkedin: {
     icon: <LinkedinOutlined className="text-blue-500 text-xs" />,
     label: "LinkedIn",
@@ -83,7 +67,8 @@ const getPlatformBadge = (platform = "") => {
 const STATUS_CONFIG = {
   active: {
     label: "Active",
-    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200/80 shadow-xs",
+    badgeClass:
+      "bg-emerald-50 text-emerald-700 border-emerald-200/80 shadow-xs",
     dotClass: "bg-emerald-500 animate-pulse",
     icon: <ThunderboltOutlined className="text-emerald-600" />,
     description: "Collaboration is ongoing and actively managed.",
@@ -175,7 +160,7 @@ const Collaborations = () => {
       console.error("Error fetching collaborations:", err);
       setError(
         err.response?.data?.message ||
-          "Failed to load collaborations. Please check your connection."
+          "Failed to load collaborations. Please check your connection.",
       );
     } finally {
       setLoading(false);
@@ -191,9 +176,12 @@ const Collaborations = () => {
     if (!collab.endDate) return false;
     const end = new Date(collab.endDate);
     const now = new Date();
-    const isFinished = ["completed", "approved", "rejected", "cancelled"].includes(
-      collab.status?.toLowerCase()
-    );
+    const isFinished = [
+      "completed",
+      "approved",
+      "rejected",
+      "cancelled",
+    ].includes(collab.status?.toLowerCase());
     return end < now && !isFinished;
   };
 
@@ -212,7 +200,9 @@ const Collaborations = () => {
 
     collaborations.forEach((c) => {
       const st = (c.status || "active").toLowerCase();
-      const amount = Number(c.agreedAmount || c.applicationId?.proposedPrice || 0);
+      const amount = Number(
+        c.agreedAmount || c.applicationId?.proposedPrice || 0,
+      );
 
       counts.totalAgreedAmount += amount;
 
@@ -236,7 +226,10 @@ const Collaborations = () => {
         if (statusFilter !== "all") {
           if (statusFilter === "expired") {
             if (!expired) return false;
-          } else if (expired && (statusFilter === "active" || statusFilter === "submitted")) {
+          } else if (
+            expired &&
+            (statusFilter === "active" || statusFilter === "submitted")
+          ) {
             return false;
           } else if (rawStatus !== statusFilter) {
             return false;
@@ -246,7 +239,11 @@ const Collaborations = () => {
         if (searchTerm.trim()) {
           const query = searchTerm.toLowerCase().trim();
           const campaign = c.campaignId || c.campaign || {};
-          const campaignTitle = (campaign.name || campaign.title || "").toLowerCase();
+          const campaignTitle = (
+            campaign.name ||
+            campaign.title ||
+            ""
+          ).toLowerCase();
           const brand = c.brandId || campaign.brandId || {};
           const brandName = (brand.name || "").toLowerCase();
           const category = (campaign.category || "").toLowerCase();
@@ -294,7 +291,8 @@ const Collaborations = () => {
             </span>
           </div>
           <p className="text-sm text-slate-500 mt-1">
-            Manage your brand partnerships, deliverable tasks, submissions, and deadlines.
+            Manage your brand partnerships, deliverable tasks, submissions, and
+            deadlines.
           </p>
         </div>
 
@@ -305,12 +303,16 @@ const Collaborations = () => {
             className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 transition-all shadow-xs cursor-pointer disabled:opacity-60"
             title="Refresh collaborations"
           >
-            <ReloadOutlined className={loading ? "animate-spin text-slate-500" : "text-slate-500"} />
+            <ReloadOutlined
+              className={
+                loading ? "animate-spin text-slate-500" : "text-slate-500"
+              }
+            />
             <span>Refresh</span>
           </button>
 
           <Link
-            to="/influencer/explore"
+            to="/influencer/campaigns"
             className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 active:scale-[0.98] transition-all shadow-md shadow-red-500/20"
           >
             <span>Explore New Campaigns</span>
@@ -333,8 +335,12 @@ const Collaborations = () => {
             <span>Active Deals</span>
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
           </div>
-          <p className="text-2xl font-bold text-emerald-800 mt-2">{stats.active}</p>
-          <p className="text-[11px] text-emerald-600/80 mt-0.5">In progress now</p>
+          <p className="text-2xl font-bold text-emerald-800 mt-2">
+            {stats.active}
+          </p>
+          <p className="text-[11px] text-emerald-600/80 mt-0.5">
+            In progress now
+          </p>
         </div>
 
         {/* All Collaborations */}
@@ -367,8 +373,12 @@ const Collaborations = () => {
             <span>Submitted</span>
             <UploadOutlined className="text-purple-600 text-sm" />
           </div>
-          <p className="text-2xl font-bold text-purple-800 mt-2">{stats.submitted}</p>
-          <p className="text-[11px] text-purple-600/80 mt-0.5">Awaiting brand review</p>
+          <p className="text-2xl font-bold text-purple-800 mt-2">
+            {stats.submitted}
+          </p>
+          <p className="text-[11px] text-purple-600/80 mt-0.5">
+            Awaiting brand review
+          </p>
         </div>
 
         {/* Completed */}
@@ -384,8 +394,12 @@ const Collaborations = () => {
             <span>Completed</span>
             <CheckCircleOutlined className="text-teal-600 text-sm" />
           </div>
-          <p className="text-2xl font-bold text-teal-800 mt-2">{stats.completed}</p>
-          <p className="text-[11px] text-teal-600/80 mt-0.5">Successfully closed</p>
+          <p className="text-2xl font-bold text-teal-800 mt-2">
+            {stats.completed}
+          </p>
+          <p className="text-[11px] text-teal-600/80 mt-0.5">
+            Successfully closed
+          </p>
         </div>
 
         {/* Expired / Overdue */}
@@ -401,8 +415,12 @@ const Collaborations = () => {
             <span>Expired / Overdue</span>
             <ClockCircleOutlined className="text-amber-600 text-sm" />
           </div>
-          <p className="text-2xl font-bold text-amber-800 mt-2">{stats.expired}</p>
-          <p className="text-[11px] text-amber-600/80 mt-0.5">Passed end date</p>
+          <p className="text-2xl font-bold text-amber-800 mt-2">
+            {stats.expired}
+          </p>
+          <p className="text-[11px] text-amber-600/80 mt-0.5">
+            Passed end date
+          </p>
         </div>
 
         {/* Total Earnings / Value */}
@@ -539,7 +557,9 @@ const Collaborations = () => {
             <TeamOutlined className="text-2xl text-emerald-600" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">No collaborations found</h3>
+            <h3 className="text-lg font-bold text-slate-900">
+              No collaborations found
+            </h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
               {searchTerm || statusFilter !== "active"
                 ? "No collaborations matched your current filters. Try changing your search query or tab filter."
@@ -560,7 +580,7 @@ const Collaborations = () => {
               </button>
             ) : null}
             <Link
-              to="/influencer/explore"
+              to="/influencer/campaigns"
               className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 shadow-sm transition-all"
             >
               Explore Campaigns
@@ -573,7 +593,8 @@ const Collaborations = () => {
           {filteredCollaborations.map((collab) => {
             const collabId = collab._id || collab.id;
             const campaign = collab.campaignId || collab.campaign || {};
-            const campaignTitle = campaign.name || campaign.title || "Campaign Partnership";
+            const campaignTitle =
+              campaign.name || campaign.title || "Campaign Partnership";
             const brand = collab.brandId || campaign.brandId || {};
             const brandName = brand.name || "Brand Partner";
             const platforms = campaign.platforms || [];
@@ -586,7 +607,9 @@ const Collaborations = () => {
             return (
               <div
                 key={collabId}
-                onClick={() => navigate(`/influencer/collaborations/${collabId}`)}
+                onClick={() =>
+                  navigate(`/influencer/collaborations/${collabId}`)
+                }
                 className="group relative flex flex-col justify-between bg-white rounded-2xl border border-slate-200/90 hover:border-red-400 hover:shadow-xl hover:shadow-slate-200/60 transition-all duration-200 p-5 cursor-pointer"
               >
                 <div>
@@ -620,7 +643,9 @@ const Collaborations = () => {
                     <div
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border shrink-0 ${statusInfo.badgeClass}`}
                     >
-                      <span className={`w-1.5 h-1.5 rounded-full ${statusInfo.dotClass}`} />
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${statusInfo.dotClass}`}
+                      />
                       <span>{statusInfo.label}</span>
                     </div>
                   </div>
@@ -667,10 +692,22 @@ const Collaborations = () => {
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                      {collab.status === "completed" && collab.finalAmount !== undefined ? "Final Payout" : "Contract Value"}
+                      {collab.status === "completed" &&
+                      collab.finalAmount !== undefined
+                        ? "Final Payout"
+                        : "Contract Value"}
                     </span>
                     <span className="text-base font-black text-slate-900">
-                      ${(collab.finalAmount !== undefined && collab.finalAmount !== null ? Number(collab.finalAmount) : Number(collab.agreedAmount || collab.applicationId?.proposedPrice || 0)).toLocaleString()}
+                      $
+                      {(collab.finalAmount !== undefined &&
+                      collab.finalAmount !== null
+                        ? Number(collab.finalAmount)
+                        : Number(
+                            collab.agreedAmount ||
+                              collab.applicationId?.proposedPrice ||
+                              0,
+                          )
+                      ).toLocaleString()}
                     </span>
                   </div>
 

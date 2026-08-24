@@ -18,8 +18,6 @@ import {
   EyeOutlined,
   InstagramOutlined,
   YoutubeOutlined,
-  VideoCameraOutlined,
-  TwitterOutlined,
   LinkedinOutlined,
   FacebookOutlined,
   GlobalOutlined,
@@ -39,21 +37,6 @@ const PLATFORM_CONFIG = {
     icon: <YoutubeOutlined className="text-red-500 text-xs" />,
     label: "YouTube",
     bg: "bg-red-50 text-red-700 border-red-200",
-  },
-  tiktok: {
-    icon: <VideoCameraOutlined className="text-slate-800 text-xs" />,
-    label: "TikTok",
-    bg: "bg-slate-100 text-slate-800 border-slate-300",
-  },
-  "x (twitter)": {
-    icon: <TwitterOutlined className="text-sky-500 text-xs" />,
-    label: "X / Twitter",
-    bg: "bg-sky-50 text-sky-700 border-sky-200",
-  },
-  twitter: {
-    icon: <TwitterOutlined className="text-sky-500 text-xs" />,
-    label: "Twitter",
-    bg: "bg-sky-50 text-sky-700 border-sky-200",
   },
   linkedin: {
     icon: <LinkedinOutlined className="text-blue-500 text-xs" />,
@@ -122,7 +105,8 @@ export default function InfluencerPayments() {
     } catch (err) {
       console.error("Error fetching influencer payments:", err);
       message.error(
-        err.response?.data?.message || "Failed to load payment & earnings records."
+        err.response?.data?.message ||
+          "Failed to load payment & earnings records.",
       );
       setCollaborations([]);
     } finally {
@@ -270,7 +254,8 @@ export default function InfluencerPayments() {
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Track your campaign collaboration earnings, released brand payments, and pending escrow disbursements.
+            Track your campaign collaboration earnings, released brand payments,
+            and pending escrow disbursements.
           </p>
         </div>
 
@@ -281,12 +266,16 @@ export default function InfluencerPayments() {
             className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 transition-all shadow-xs cursor-pointer disabled:opacity-60"
             title="Refresh payment records"
           >
-            <ReloadOutlined className={loading ? "animate-spin text-slate-500" : "text-slate-500"} />
+            <ReloadOutlined
+              className={
+                loading ? "animate-spin text-slate-500" : "text-slate-500"
+              }
+            />
             <span>Refresh</span>
           </button>
 
           <Link
-            to="/influencer/explore"
+            to="/influencer/campaigns"
             className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 active:scale-[0.98] transition-all shadow-md shadow-red-500/20"
           >
             <CompassOutlined />
@@ -316,7 +305,8 @@ export default function InfluencerPayments() {
             ${stats.totalEarned.toLocaleString()}
           </p>
           <p className="text-[11px] text-slate-400 mt-0.5">
-            {stats.paidDealsCount} completed & released deal{stats.paidDealsCount === 1 ? "" : "s"}
+            {stats.paidDealsCount} completed & released deal
+            {stats.paidDealsCount === 1 ? "" : "s"}
           </p>
         </div>
 
@@ -339,7 +329,8 @@ export default function InfluencerPayments() {
             ${stats.pendingPayout.toLocaleString()}
           </p>
           <p className="text-[11px] text-amber-600 mt-0.5">
-            {stats.pendingDealsCount} active / deliverable review{stats.pendingDealsCount === 1 ? "" : "s"}
+            {stats.pendingDealsCount} active / deliverable review
+            {stats.pendingDealsCount === 1 ? "" : "s"}
           </p>
         </div>
 
@@ -361,7 +352,9 @@ export default function InfluencerPayments() {
           <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
             {stats.totalDeals}
           </p>
-          <p className="text-[11px] text-slate-400 mt-0.5">Total brand partnerships</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">
+            Total brand partnerships
+          </p>
         </div>
 
         {/* Average Deal Value */}
@@ -375,7 +368,9 @@ export default function InfluencerPayments() {
           <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
             ${stats.avgDeal.toLocaleString()}
           </p>
-          <p className="text-[11px] text-slate-400 mt-0.5">Average payout per campaign</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">
+            Average payout per campaign
+          </p>
         </div>
       </div>
 
@@ -386,8 +381,16 @@ export default function InfluencerPayments() {
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
             {[
               { id: "all", label: "All Payments", count: stats.totalDeals },
-              { id: "released", label: "Paid & Cleared", count: stats.paidDealsCount },
-              { id: "pending", label: "Pending Payouts", count: stats.pendingDealsCount },
+              {
+                id: "released",
+                label: "Paid & Cleared",
+                count: stats.paidDealsCount,
+              },
+              {
+                id: "pending",
+                label: "Pending Payouts",
+                count: stats.pendingDealsCount,
+              },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -466,7 +469,9 @@ export default function InfluencerPayments() {
             <WalletOutlined />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">No payment records found</h3>
+            <h3 className="text-lg font-bold text-slate-900">
+              No payment records found
+            </h3>
             <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
               {searchTerm || paymentFilter !== "all"
                 ? "No collaboration payments match your current filter settings. Try resetting your search or filter."
@@ -487,7 +492,7 @@ export default function InfluencerPayments() {
               </button>
             ) : null}
             <Link
-              to="/influencer/explore"
+              to="/influencer/campaigns"
               className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 shadow-sm transition-all"
             >
               Explore Campaigns
@@ -540,10 +545,14 @@ export default function InfluencerPayments() {
                           </div>
                           <div className="min-w-0">
                             <h4 className="font-bold text-slate-900 group-hover:text-red-600 transition-colors text-sm truncate max-w-xs sm:max-w-sm">
-                              {campaign.name || campaign.title || "Campaign Collaboration"}
+                              {campaign.name ||
+                                campaign.title ||
+                                "Campaign Collaboration"}
                             </h4>
                             <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                              <span className="font-semibold text-slate-600">{brandName}</span>
+                              <span className="font-semibold text-slate-600">
+                                {brandName}
+                              </span>
                               {campaign.category && (
                                 <>
                                   <span>•</span>
@@ -572,7 +581,9 @@ export default function InfluencerPayments() {
                               );
                             })
                           ) : (
-                            <span className="text-slate-400 text-[11px]">Social</span>
+                            <span className="text-slate-400 text-[11px]">
+                              Social
+                            </span>
                           )}
                         </div>
                       </td>
@@ -588,7 +599,9 @@ export default function InfluencerPayments() {
                             ${price.toLocaleString()}
                           </span>
                           <span className="text-[10px] text-slate-400 font-medium">
-                            {isReleased ? "Direct Deposit / Payout" : "Escrow Guaranteed"}
+                            {isReleased
+                              ? "Direct Deposit / Payout"
+                              : "Escrow Guaranteed"}
                           </span>
                         </div>
                       </td>
@@ -709,11 +722,17 @@ export default function InfluencerPayments() {
                           : "bg-amber-500 text-white"
                       }`}
                     >
-                      {isReleased ? <CheckCircleFilled /> : <ClockCircleOutlined />}
+                      {isReleased ? (
+                        <CheckCircleFilled />
+                      ) : (
+                        <ClockCircleOutlined />
+                      )}
                     </div>
                     <div>
                       <h4 className="font-extrabold text-sm">
-                        {isReleased ? "Payment Released & Cleared" : "Funds Held in Escrow"}
+                        {isReleased
+                          ? "Payment Released & Cleared"
+                          : "Funds Held in Escrow"}
                       </h4>
                       <p className="text-xs opacity-80">
                         {isReleased
@@ -763,7 +782,9 @@ export default function InfluencerPayments() {
                         Campaign Title
                       </span>
                       <span className="font-bold text-slate-900 text-xs">
-                        {campaign.name || campaign.title || "Campaign Partnership"}
+                        {campaign.name ||
+                          campaign.title ||
+                          "Campaign Partnership"}
                       </span>
                     </div>
                     {campaign.category && (
@@ -776,7 +797,9 @@ export default function InfluencerPayments() {
                   <div className="space-y-1.5 text-xs">
                     <div className="flex justify-between text-slate-600">
                       <span>Agreed Creator Fee (Gross):</span>
-                      <span className="font-bold text-slate-900">${price.toLocaleString()}</span>
+                      <span className="font-bold text-slate-900">
+                        ${price.toLocaleString()}
+                      </span>
                     </div>
                     <div className="flex justify-between text-slate-600">
                       <span>Platform Processing Fee (Covered by Brand):</span>
@@ -784,7 +807,9 @@ export default function InfluencerPayments() {
                     </div>
                     <div className="flex justify-between text-slate-600">
                       <span>Contract Terms:</span>
-                      <span className="font-semibold text-slate-700">Milestone Deliverable Payout</span>
+                      <span className="font-semibold text-slate-700">
+                        Milestone Deliverable Payout
+                      </span>
                     </div>
                   </div>
 

@@ -27,11 +27,6 @@ const campaignApplicationSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
-    portfolioSampleUrl: {
-      type: String,
-      default: "",
-      trim: true,
-    },
     proposedPrice: {
       type: Number,
       default: 0,
@@ -43,6 +38,14 @@ const campaignApplicationSchema = new mongoose.Schema(
       },
       default: "pending",
       required: true,
+    },
+    rejectionReason: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    rejectedAt: {
+      type: Date,
     },
     appliedAt: {
       type: Date,

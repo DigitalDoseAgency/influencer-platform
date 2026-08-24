@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import useAuthStore from "@stores/authStore";
 import axios from "axios";
 import { API_PATHS } from "@utils/config";
@@ -18,12 +18,21 @@ import {
 
 export default function Login() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const { login, isAuthenticated, role: authRole } = useAuthStore();
+
+  // Check URL parameters for errors
+  useEffect(() => {
+    const urlError = searchParams.get("error");
+    if (urlError) {
+      setError(urlError);
+    }
+  }, [searchParams]);
 
   // If already logged in, redirect to dashboard
   useEffect(() => {
@@ -227,27 +236,15 @@ export default function Login() {
                 </div>
               ) : (
                 <>
-                  <span>Sign In to Dashboard</span>
+                  <span>Sign In with Email</span>
                   <ArrowRightOutlined className="text-xs transition-transform duration-200 group-hover:translate-x-1" />
                 </>
               )}
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200/70" />
-            </div>
-            <div className="relative flex justify-center text-[11px] uppercase">
-              <span className="bg-white px-2.5 text-slate-400 font-semibold tracking-wider">
-                Supported Portals
-              </span>
-            </div>
-          </div>
-
           {/* Quick Role Badges */}
-          <div className="grid grid-cols-3 gap-2">
+          <div className="mt-5 grid grid-cols-3 gap-2">
             <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-rose-50/60 border border-rose-100 text-center">
               <span className="text-[11px] font-bold text-rose-700">
                 Influencer
@@ -273,7 +270,7 @@ export default function Login() {
           </div>
 
           {/* Footer Register Link */}
-          {/* <div className="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
+          <div className="mt-5 pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
             Don't have an account yet?{" "}
             <Link
               to="/register"
@@ -281,7 +278,7 @@ export default function Login() {
             >
               Create an account
             </Link>
-          </div> */}
+          </div>
         </div>
 
         {/* Security & Trust Footer Bar */}
@@ -293,7 +290,7 @@ export default function Login() {
           <span>•</span>
           <div className="flex items-center gap-1">
             <ThunderboltFilled className="text-amber-500 text-xs" />
-            <span>Fast OAuth Gateway</span>
+            <span>Secure Authentication</span>
           </div>
         </div>
       </div>

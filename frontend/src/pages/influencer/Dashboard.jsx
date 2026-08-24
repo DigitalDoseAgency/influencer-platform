@@ -38,7 +38,8 @@ const formatCurrency = (val) => {
 // Number formatter (e.g. 1.2K, 3.4M)
 const formatNumber = (val) => {
   const num = Number(val) || 0;
-  if (num >= 1_000_000) return (num / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
+  if (num >= 1_000_000)
+    return (num / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
   if (num >= 1_000) return (num / 1_000).toFixed(1).replace(/\.0$/, "") + "K";
   return num.toLocaleString();
 };
@@ -112,13 +113,23 @@ export default function InfluencerDashboard() {
     setLoading(true);
     try {
       const [profileRes, collabRes, appRes] = await Promise.all([
-        axios.get(API_PATHS.INFLUENCER.PROFILE, { withCredentials: true }).catch(() => ({ data: { data: null } })),
-        axios.get(API_PATHS.COLLABORATION.MY_COLLABORATIONS, { withCredentials: true }).catch(() => ({ data: { data: [] } })),
-        axios.get(API_PATHS.CAMPAIGN.MY_APPLICATIONS, { withCredentials: true }).catch(() => ({ data: { data: [] } })),
+        axios
+          .get(API_PATHS.INFLUENCER.PROFILE, { withCredentials: true })
+          .catch(() => ({ data: { data: null } })),
+        axios
+          .get(API_PATHS.COLLABORATION.MY_COLLABORATIONS, {
+            withCredentials: true,
+          })
+          .catch(() => ({ data: { data: [] } })),
+        axios
+          .get(API_PATHS.CAMPAIGN.MY_APPLICATIONS, { withCredentials: true })
+          .catch(() => ({ data: { data: [] } })),
       ]);
 
       setProfile(profileRes.data?.data || null);
-      setCollaborations(Array.isArray(collabRes.data?.data) ? collabRes.data.data : []);
+      setCollaborations(
+        Array.isArray(collabRes.data?.data) ? collabRes.data.data : [],
+      );
       setApplications(Array.isArray(appRes.data?.data) ? appRes.data.data : []);
     } catch (err) {
       console.error("Error loading creator dashboard data:", err);
@@ -135,32 +146,50 @@ export default function InfluencerDashboard() {
   const stats = useMemo(() => {
     // Total Contract Value from actual collaborations
     const totalContractValue = collaborations.reduce(
-      (sum, c) => sum + (Number(c.agreedAmount) || Number(c.applicationId?.proposedPrice) || 0),
-      0
+      (sum, c) =>
+        sum +
+        (Number(c.agreedAmount) || Number(c.applicationId?.proposedPrice) || 0),
+      0,
     );
 
     // Paid / Completed
     const paidCompleted = collaborations
-      .filter((c) => c.paymentStatus === "released" || c.paymentStatus === "paid" || c.status === "completed")
-      .reduce((sum, c) => sum + (Number(c.agreedAmount) || Number(c.applicationId?.proposedPrice) || 0), 0);
+      .filter(
+        (c) =>
+          c.paymentStatus === "released" ||
+          c.paymentStatus === "paid" ||
+          c.status === "completed",
+      )
+      .reduce(
+        (sum, c) =>
+          sum +
+          (Number(c.agreedAmount) ||
+            Number(c.applicationId?.proposedPrice) ||
+            0),
+        0,
+      );
 
     // In Progress / Pending Release
     const inProcessing = Math.max(0, totalContractValue - paidCompleted);
 
     const activeCollabsCount = collaborations.filter(
-      (c) => (c.status || "active") === "active" || c.status === "submitted"
+      (c) => (c.status || "active") === "active" || c.status === "submitted",
     ).length;
 
     // Real Audience calculation from user's linked profile
-    const igFollowers = Number(profile?.instagram?.followers) || 0;
-    const ytSubscribers = Number(profile?.youtube?.subscribers) || 0;
-    const ttFollowers = Number(profile?.tiktok?.followers) || 0;
-    const xFollowers = Number(profile?.X?.followers) || 0;
+    const igFollowers =
+      Number(
+        profile?.instagramAccount?.followersCount ||
+          profile?.instagram?.followers,
+      ) || 0;
+    const ytSubscribers = Number(profile?.youtubeAccount?.subscriberCount) || 0;
     const fbFollowers = Number(profile?.facebook?.followers) || 0;
-    const totalAudience = igFollowers + ytSubscribers + ttFollowers + xFollowers + fbFollowers;
+    const totalAudience = igFollowers + ytSubscribers + fbFollowers;
 
     // Real Application acceptance rate
-    const acceptedApps = applications.filter((a) => a.status === "accepted").length;
+    const acceptedApps = applications.filter(
+      (a) => a.status === "accepted",
+    ).length;
     const acceptanceRate = applications.length
       ? Math.round((acceptedApps / applications.length) * 100)
       : 0;
@@ -182,43 +211,31 @@ export default function InfluencerDashboard() {
   const audienceChannelData = useMemo(() => {
     const channels = [];
 
-    const igFollowers = Number(profile?.instagram?.followers) || 0;
-    if (igFollowers > 0 || profile?.instagram?.username) {
+    const igFollowers =
+      Number(
+        profile?.instagramAccount?.followersCount ||
+          profile?.instagram?.followers,
+      ) || 0;
+    const igHandle =
+      profile?.instagramAccount?.username || profile?.instagram?.username || "";
+    if (igFollowers > 0 || igHandle) {
       channels.push({
         name: "Instagram",
         value: igFollowers,
         color: "#E1306C",
-        handle: profile?.instagram?.username ? `@${profile.instagram.username}` : "Connected",
+        handle: igHandle ? `@${igHandle.replace(/^@/, "")}` : "Connected",
       });
     }
 
-    const ytSubs = Number(profile?.youtube?.subscribers) || 0;
-    if (ytSubs > 0 || profile?.youtube?.channel) {
+    const ytSubs = Number(profile?.youtubeAccount?.subscriberCount) || 0;
+    const ytHandle =
+      profile?.youtubeAccount?.handle || profile?.youtubeAccount?.title || "";
+    if (ytSubs > 0 || ytHandle) {
       channels.push({
         name: "YouTube",
         value: ytSubs,
         color: "#FF0000",
-        handle: profile?.youtube?.channel || "Connected",
-      });
-    }
-
-    const ttFollowers = Number(profile?.tiktok?.followers) || 0;
-    if (ttFollowers > 0 || profile?.tiktok?.username) {
-      channels.push({
-        name: "TikTok",
-        value: ttFollowers,
-        color: "#0F172A",
-        handle: profile?.tiktok?.username ? `@${profile.tiktok.username}` : "Connected",
-      });
-    }
-
-    const xFollowers = Number(profile?.X?.followers) || 0;
-    if (xFollowers > 0 || profile?.X?.username) {
-      channels.push({
-        name: "X (Twitter)",
-        value: xFollowers,
-        color: "#0284C7",
-        handle: profile?.X?.username ? `@${profile.X.username}` : "Connected",
+        handle: ytHandle || "Connected",
       });
     }
 
@@ -242,7 +259,12 @@ export default function InfluencerDashboard() {
           if (!c.createdAt) return sum;
           const cd = new Date(c.createdAt);
           if (cd.toDateString() === d.toDateString()) {
-            return sum + (Number(c.agreedAmount) || Number(c.applicationId?.proposedPrice) || 0);
+            return (
+              sum +
+              (Number(c.agreedAmount) ||
+                Number(c.applicationId?.proposedPrice) ||
+                0)
+            );
           }
           return sum;
         }, 0);
@@ -256,7 +278,20 @@ export default function InfluencerDashboard() {
     }
 
     // 6-Month rolling view
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const monthNames = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
     const result = [];
     for (let i = 5; i >= 0; i--) {
       const targetDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -268,7 +303,12 @@ export default function InfluencerDashboard() {
         if (!c.createdAt) return sum;
         const cd = new Date(c.createdAt);
         if (cd.getMonth() === targetMonth && cd.getFullYear() === targetYear) {
-          return sum + (Number(c.agreedAmount) || Number(c.applicationId?.proposedPrice) || 0);
+          return (
+            sum +
+            (Number(c.agreedAmount) ||
+              Number(c.applicationId?.proposedPrice) ||
+              0)
+          );
         }
         return sum;
       }, 0);
@@ -297,13 +337,14 @@ export default function InfluencerDashboard() {
 
   // Helper for collaboration price
   const getCollabPrice = (c) => {
-    return Number(c.agreedAmount) || Number(c.applicationId?.proposedPrice) || 0;
+    return (
+      Number(c.agreedAmount) || Number(c.applicationId?.proposedPrice) || 0
+    );
   };
 
   return (
     <div className="min-h-screen bg-slate-50/70 pb-24 font-sans text-slate-900 selection:bg-red-500 selection:text-white">
       <div className="w-full px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
-
         {/* Top Header Banner */}
         <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-xs relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="absolute top-0 right-0 w-80 h-full bg-gradient-to-l from-red-50/60 to-transparent pointer-events-none" />
@@ -315,11 +356,15 @@ export default function InfluencerDashboard() {
                 Creator Studio Dashboard
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/70 shadow-2xs">
-                {profile?.verification === "verified" ? "Verified Creator" : "Influencer Portal"}
+                {profile?.verification === "verified"
+                  ? "Verified Creator"
+                  : "Influencer Portal"}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 font-normal">
-              Welcome back{user?.name ? `, ${user.name}` : ""}! Track your brand partnerships, audience reach, pending deliverables, and earnings payouts.
+              Welcome back{user?.name ? `, ${user.name}` : ""}! Track your brand
+              partnerships, audience reach, pending deliverables, and earnings
+              payouts.
             </p>
           </div>
 
@@ -330,12 +375,14 @@ export default function InfluencerDashboard() {
               disabled={loading}
               className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-2xs disabled:opacity-50"
             >
-              <ReloadOutlined className={loading ? "animate-spin text-xs" : "text-xs"} />
+              <ReloadOutlined
+                className={loading ? "animate-spin text-xs" : "text-xs"}
+              />
               <span>Refresh</span>
             </button>
 
             <Link
-              to="/influencer/explore"
+              to="/influencer/campaigns"
               className="px-5 py-2.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white text-xs font-bold rounded-xl shadow-md shadow-red-600/20 hover:shadow-red-600/30 transition-all flex items-center gap-2 cursor-pointer"
             >
               <CompassOutlined className="text-sm" />
@@ -348,7 +395,7 @@ export default function InfluencerDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* 1. Total Contracted Earnings */}
           <div
-            onClick={() => navigate("/influencer/earnings")}
+            onClick={() => navigate("/influencer/payments")}
             className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between hover:border-emerald-400 hover:shadow-md transition-all group cursor-pointer"
           >
             <div>
@@ -481,12 +528,30 @@ export default function InfluencerDashboard() {
                   margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                 >
                   <defs>
-                    <linearGradient id="creatorRedGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#EF4444" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#EF4444" stopOpacity={0.0} />
+                    <linearGradient
+                      id="creatorRedGradient"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop
+                        offset="5%"
+                        stopColor="#EF4444"
+                        stopOpacity={0.35}
+                      />
+                      <stop
+                        offset="95%"
+                        stopColor="#EF4444"
+                        stopOpacity={0.0}
+                      />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="#F1F5F9"
+                    vertical={false}
+                  />
                   <XAxis
                     dataKey="name"
                     tickLine={false}
@@ -521,7 +586,9 @@ export default function InfluencerDashboard() {
                 <h3 className="text-base font-extrabold text-slate-900">
                   Channel Reach
                 </h3>
-                <p className="text-xs text-slate-500">Connected social channels</p>
+                <p className="text-xs text-slate-500">
+                  Connected social channels
+                </p>
               </div>
               <Link
                 to="/influencer/profile"
@@ -536,9 +603,12 @@ export default function InfluencerDashboard() {
                 <div className="w-12 h-12 rounded-2xl bg-rose-50 text-red-600 flex items-center justify-center text-xl mx-auto shadow-2xs">
                   <LinkOutlined />
                 </div>
-                <p className="text-xs font-bold text-slate-800">No channels linked yet</p>
+                <p className="text-xs font-bold text-slate-800">
+                  No channels linked yet
+                </p>
                 <p className="text-[11px] text-slate-500 max-w-[200px] mx-auto">
-                  Add your Instagram, YouTube, or TikTok handles in your profile to view reach analytics.
+                  Add your Instagram or YouTube handles in your profile to view
+                  reach analytics.
                 </p>
                 <Link
                   to="/influencer/profile"
@@ -569,7 +639,9 @@ export default function InfluencerDashboard() {
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <span className="text-xs text-slate-400 font-bold uppercase">Reach</span>
+                    <span className="text-xs text-slate-400 font-bold uppercase">
+                      Reach
+                    </span>
                     <span className="text-sm font-black text-slate-900">
                       {formatNumber(stats.totalAudience)}
                     </span>
@@ -588,7 +660,9 @@ export default function InfluencerDashboard() {
                           className="w-2.5 h-2.5 rounded-full"
                           style={{ backgroundColor: item.color }}
                         />
-                        <span className="font-bold text-slate-800">{item.name}</span>
+                        <span className="font-bold text-slate-800">
+                          {item.name}
+                        </span>
                       </div>
                       <span className="font-extrabold text-slate-900">
                         {formatNumber(item.value)}
@@ -628,9 +702,11 @@ export default function InfluencerDashboard() {
                 <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mx-auto shadow-2xs">
                   <TeamOutlined />
                 </div>
-                <p className="text-xs font-bold text-slate-800">No active brand deals yet</p>
+                <p className="text-xs font-bold text-slate-800">
+                  No active brand deals yet
+                </p>
                 <Link
-                  to="/influencer/explore"
+                  to="/influencer/campaigns"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-red-600 to-rose-600 shadow-md shadow-red-600/20"
                 >
                   <CompassOutlined />
@@ -649,7 +725,9 @@ export default function InfluencerDashboard() {
                   return (
                     <div
                       key={collabId}
-                      onClick={() => navigate(`/influencer/collaborations/${collabId}`)}
+                      onClick={() =>
+                        navigate(`/influencer/collaborations/${collabId}`)
+                      }
                       className="p-3.5 rounded-2xl bg-slate-50/70 hover:bg-slate-50 border border-slate-200/80 transition-all flex items-center justify-between gap-3 cursor-pointer group"
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -667,7 +745,9 @@ export default function InfluencerDashboard() {
 
                         <div className="min-w-0 space-y-0.5">
                           <h4 className="text-sm font-extrabold text-slate-900 group-hover:text-red-600 transition-colors truncate">
-                            {campaign.title || campaign.name || "Campaign Collaboration"}
+                            {campaign.title ||
+                              campaign.name ||
+                              "Campaign Collaboration"}
                           </h4>
                           <p className="text-xs text-slate-500 truncate">
                             By {brandName}
@@ -715,9 +795,11 @@ export default function InfluencerDashboard() {
                 <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mx-auto shadow-2xs">
                   <FileTextOutlined />
                 </div>
-                <p className="text-xs font-bold text-slate-800">No applications sent yet</p>
+                <p className="text-xs font-bold text-slate-800">
+                  No applications sent yet
+                </p>
                 <Link
-                  to="/influencer/explore"
+                  to="/influencer/campaigns"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-2xs"
                 >
                   <CompassOutlined />
@@ -738,7 +820,9 @@ export default function InfluencerDashboard() {
                     >
                       <div className="min-w-0 space-y-0.5">
                         <h4 className="text-sm font-extrabold text-slate-900 group-hover:text-red-600 transition-colors truncate">
-                          {campaign.title || campaign.name || "Campaign Application"}
+                          {campaign.title ||
+                            campaign.name ||
+                            "Campaign Application"}
                         </h4>
                         <div className="flex items-center gap-2 text-xs text-slate-500">
                           <span>Applied {formatDate(app.createdAt)}</span>
@@ -758,8 +842,8 @@ export default function InfluencerDashboard() {
                           app.status === "accepted"
                             ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                             : app.status === "rejected"
-                            ? "bg-rose-50 text-rose-700 border border-rose-200"
-                            : "bg-amber-50 text-amber-700 border border-amber-200"
+                              ? "bg-rose-50 text-rose-700 border border-rose-200"
+                              : "bg-amber-50 text-amber-700 border border-amber-200"
                         }`}
                       >
                         {app.status || "Pending"}
@@ -783,7 +867,8 @@ export default function InfluencerDashboard() {
                 Enhance Your Creator Profile
               </h4>
               <p className="text-[11px] text-slate-500">
-                Connect your YouTube, Instagram, and TikTok channels to attract high-paying brand sponsorships.
+                Connect your YouTube and Instagram channels to attract
+                high-paying brand sponsorships.
               </p>
             </div>
           </div>
@@ -797,7 +882,7 @@ export default function InfluencerDashboard() {
               <span>Manage Profile</span>
             </Link>
             <Link
-              to="/influencer/explore"
+              to="/influencer/campaigns"
               className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
             >
               <CompassOutlined className="text-red-500" />
@@ -805,7 +890,6 @@ export default function InfluencerDashboard() {
             </Link>
           </div>
         </div>
-
       </div>
     </div>
   );

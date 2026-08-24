@@ -1,10 +1,11 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useState, useEffect } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { API_PATHS } from "@utils/config";
 import axios from "axios";
 
 export default function Register() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   // Tab: 'influencer' or 'brand'
   const [role, setRole] = useState("influencer");
@@ -18,6 +19,14 @@ export default function Register() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [toast, setToast] = useState("");
+
+  // Check URL parameters for errors
+  useEffect(() => {
+    const urlError = searchParams.get("error");
+    if (urlError) {
+      setError(urlError);
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -106,7 +115,7 @@ export default function Register() {
         </div>
 
         {/* Account Role Selection Tab */}
-        <div className="grid grid-cols-2 p-1 bg-slate-100/90 rounded-2xl mb-4 border border-slate-200/70">
+        <div className="grid grid-cols-2 p-1 bg-slate-100/90 rounded-2xl mb-3.5 border border-slate-200/70">
           <button
             type="button"
             onClick={() => {

@@ -26,58 +26,6 @@ const influencerProfileSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
-    instagram: {
-      username: {
-        type: String,
-        default: "",
-        trim: true,
-      },
-      followers: {
-        type: Number,
-        default: 0,
-      },
-      engagementRate: {
-        type: Number,
-        default: 0,
-      },
-    },
-    youtube: {
-      channel: {
-        type: String,
-        default: "",
-        trim: true,
-      },
-      subscribers: {
-        type: Number,
-        default: 0,
-      },
-      engagementRate: {
-        type: Number,
-        default: 0,
-      },
-    },
-    tiktok: {
-      username: {
-        type: String,
-        default: "",
-        trim: true,
-      },
-      followers: {
-        type: Number,
-        default: 0,
-      },
-    },
-    X: {
-      username: {
-        type: String,
-        default: "",
-        trim: true,
-      },
-      followers: {
-        type: Number,
-        default: 0,
-      },
-    },
     facebook: {
       followers: {
         type: Number,
@@ -120,12 +68,12 @@ const influencerProfileSchema = new mongoose.Schema(
           default: "",
           trim: true,
         },
-        url: {
+        platform: {
           type: String,
-          default: "",
+          default: "Instagram",
           trim: true,
         },
-        engagement: {
+        url: {
           type: String,
           default: "",
           trim: true,

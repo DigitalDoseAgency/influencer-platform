@@ -15,7 +15,6 @@ import {
   DeleteOutlined,
   InstagramOutlined,
   YoutubeOutlined,
-  TwitterOutlined,
   LinkedinOutlined,
   FacebookOutlined,
   GlobalOutlined,
@@ -41,21 +40,6 @@ const PLATFORM_CONFIG = {
     icon: <YoutubeOutlined className="text-red-500 text-xs" />,
     label: "YouTube",
     bg: "bg-red-50 text-red-700 border-red-200",
-  },
-  tiktok: {
-    icon: <VideoCameraOutlined className="text-slate-800 text-xs" />,
-    label: "TikTok",
-    bg: "bg-slate-100 text-slate-800 border-slate-300",
-  },
-  "x (twitter)": {
-    icon: <TwitterOutlined className="text-sky-500 text-xs" />,
-    label: "X / Twitter",
-    bg: "bg-sky-50 text-sky-700 border-sky-200",
-  },
-  twitter: {
-    icon: <TwitterOutlined className="text-sky-500 text-xs" />,
-    label: "Twitter",
-    bg: "bg-sky-50 text-sky-700 border-sky-200",
   },
   linkedin: {
     icon: <LinkedinOutlined className="text-blue-500 text-xs" />,
@@ -882,9 +866,7 @@ const CollaborationDetails = () => {
                           >
                             <option value="Instagram">Instagram</option>
                             <option value="YouTube">YouTube</option>
-                            <option value="TikTok">TikTok</option>
                             <option value="Facebook">Facebook</option>
-                            <option value="X (Twitter)">X (Twitter)</option>
                             <option value="LinkedIn">LinkedIn</option>
                             <option value="Website / Blog">Website / Blog</option>
                             <option value="Other">Other Platform</option>

@@ -1,8 +1,158 @@
+import mongoose from "mongoose";
 import { User } from "../models/user.model.js";
 import { BrandProfile } from "../models/brandProfile.model.js";
 import { Campaign } from "../models/campaign.model.js";
 import { Collaboration } from "../models/collaboration.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
+
+/**
+ * @desc Get single brand partner details & campaigns by ID (userId or profileId)
+ * @route GET /api/v1/brand/:id
+ * @access Protected (Admin / Authenticated)
+ */
+export const getBrandById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid brand ID format",
+      });
+    }
+
+    // 1. Find User by id or BrandProfile by id/userId
+    let user = await User.findOne({ _id: id, role: "brand" }).select("-password").lean();
+    let profile = null;
+
+    if (user) {
+      profile = await BrandProfile.findOne({ userId: user._id }).lean();
+    } else {
+      profile = await BrandProfile.findById(id).lean();
+      if (profile) {
+        user = await User.findById(profile.userId).select("-password").lean();
+      } else {
+        profile = await BrandProfile.findOne({ userId: id }).lean();
+        if (profile) {
+          user = await User.findById(id).select("-password").lean();
+        }
+      }
+    }
+
+    if (!user && !profile) {
+      return res.status(404).json({
+        success: false,
+        message: "Brand partner not found",
+      });
+    }
+
+    const brandUserId = user?._id || profile?.userId;
+
+    // Fetch brand campaigns
+    const campaigns = await Campaign.find({ brandId: brandUserId })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const totalCampaigns = campaigns.length;
+    const activeCampaigns = campaigns.filter(
+      (c) => (c.status || "").toLowerCase() === "active",
+    ).length;
+
+    let totalBudget = 0;
+    let totalApplicants = 0;
+    campaigns.forEach((c) => {
+      const budgetVal =
+        Number(c.budget?.max) ||
+        Number(c.budget?.min) ||
+        Number(c.budget?.totalBudget) ||
+        Number(c.budget) ||
+        0;
+      totalBudget += budgetVal;
+
+      if (Array.isArray(c.applications)) {
+        totalApplicants += c.applications.length;
+      } else if (Array.isArray(c.applicants)) {
+        totalApplicants += c.applicants.length;
+      }
+    });
+
+    // Fetch collaborations count
+    let collaborationsCount = 0;
+    try {
+      collaborationsCount = await Collaboration.countDocuments({
+        brandId: brandUserId,
+      });
+    } catch {
+      collaborationsCount = 0;
+    }
+
+    const companyName =
+      profile?.companyName || user?.name || "Enterprise Brand";
+    const brandImage =
+      profile?.Image || user?.profileImage || profile?.profileImage || "";
+
+    const combinedData = {
+      _id: profile?._id || user?._id,
+      id: profile?._id || user?._id,
+      userId: user,
+      name: user?.name || companyName,
+      companyName: companyName,
+      email: user?.email || "",
+      profileImage: brandImage,
+      Image: brandImage,
+      description:
+        profile?.description ||
+        "Leading enterprise brand collaborating with top content creators across platforms.",
+      industry: profile?.industry || user?.industry || "Enterprise Brand Partner",
+      location: profile?.location || user?.location || "",
+      website: profile?.website || user?.website || "",
+      contactPhone: profile?.contactPhone || user?.contactPhone || "",
+      status: user?.status || "active",
+      createdAt: profile?.createdAt || user?.createdAt,
+      stats: {
+        totalCampaigns,
+        activeCampaigns,
+        totalBudget,
+        totalApplicants,
+        collaborationsCount,
+      },
+      campaigns: campaigns.map((c) => ({
+        _id: c._id,
+        id: c._id,
+        title: c.name || c.title,
+        name: c.name || c.title,
+        description: c.description || "",
+        budget:
+          Number(c.budget?.max) ||
+          Number(c.budget?.min) ||
+          Number(c.budget?.totalBudget) ||
+          Number(c.budget) ||
+          0,
+        platforms: c.platforms || [],
+        status: c.status || "active",
+        applicantsCount: Array.isArray(c.applications)
+          ? c.applications.length
+          : Array.isArray(c.applicants)
+          ? c.applicants.length
+          : 0,
+        createdAt: c.createdAt,
+      })),
+    };
+
+    return res.status(200).json({
+      success: true,
+      message: "Brand details fetched successfully",
+      data: combinedData,
+    });
+  } catch (error) {
+    console.error("Error in getBrandById:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch brand details",
+      error: error.message,
+    });
+  }
+};
 
 /**
  * @desc Get authenticated brand's detailed profile & activity statistics

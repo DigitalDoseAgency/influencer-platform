@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router";
 import { Tooltip } from "antd";
 import {
@@ -35,26 +35,31 @@ const ROLE_CONFIGS = {
           },
           {
             label: "Explore Campaigns",
-            path: "/influencer/explore",
+            path: "/influencer/campaigns",
+          },
+          {
+            label: "My Applications",
+            path: "/influencer/applications",
           },
           {
             label: "Collaborations",
             path: "/influencer/collaborations",
           },
           {
-            label: "Applications",
-            path: "/influencer/applications",
+            label: "My Earnings",
+            path: "/influencer/payments",
           },
+        ],
+      },
+      {
+        title: "Account",
+        items: [
           {
-            label: "Earnings & Payouts",
-            path: "/influencer/earnings",
-          },
-          {
-            label: "My Profile",
+            label: "Profile Showcase",
             path: "/influencer/profile",
           },
           {
-            label: "Settings",
+            label: "Account Settings",
             path: "/influencer/settings",
           },
         ],
@@ -62,9 +67,9 @@ const ROLE_CONFIGS = {
     ],
   },
   brand: {
-    badgeText: "Brand Partner",
-    badgeClass: "bg-blue-50/80 text-blue-700 border-blue-200/70 shadow-2xs",
-    dotClass: "bg-blue-500",
+    badgeText: "Brand Portal",
+    badgeClass: "bg-red-50/80 text-red-700 border-red-200/70 shadow-2xs",
+    dotClass: "bg-red-600",
     sections: [
       {
         title: "Overview",
@@ -74,35 +79,40 @@ const ROLE_CONFIGS = {
             path: "/brand",
           },
           {
-            label: "Create Campaign",
-            path: "/brand/create-campaign",
-          },
-          {
-            label: "My Campaigns",
-            path: "/brand/my-campaigns",
-          },
-          {
-            label: "Applicants & Proposals",
-            path: "/brand/applications",
-          },
-          {
-            label: "Collaborations",
-            path: "/brand/collaborations",
-          },
-          {
-            label: "Discover Influencers",
+            label: "Discover Creators",
             path: "/brand/influencers",
           },
           {
-            label: "Payments & Payouts",
+            label: "Campaign Hub",
+            path: "/brand/my-campaign",
+          },
+          {
+            label: "New Campaign",
+            path: "/brand/create-campaign",
+          },
+          {
+            label: "Review Applications",
+            path: "/brand/applications",
+          },
+          {
+            label: "Manage Collaborations",
+            path: "/brand/collaborations",
+          },
+          {
+            label: "Billing & Escrow",
             path: "/brand/payments",
           },
+        ],
+      },
+      {
+        title: "Account",
+        items: [
           {
             label: "Brand Profile",
             path: "/brand/profile",
           },
           {
-            label: "Settings",
+            label: "Account Settings",
             path: "/brand/settings",
           },
         ],
@@ -110,34 +120,43 @@ const ROLE_CONFIGS = {
     ],
   },
   admin: {
-    badgeText: "Administrator",
+    badgeText: "Platform Admin",
     badgeClass:
       "bg-purple-50/80 text-purple-700 border-purple-200/70 shadow-2xs",
-    dotClass: "bg-purple-500",
+    dotClass: "bg-purple-600",
     sections: [
       {
-        title: "Administration",
+        title: "Platform Core",
         items: [
           {
-            label: "Admin Dashboard",
+            label: "Dashboard",
             path: "/admin",
           },
           {
-            label: "Campaign",
-            path: "/admin/campaigns",
-          },
-          {
-            label: "Brands",
-            path: "/admin/brands",
-          },
-          {
-            label: "Influencers",
+            label: "Creator Directory",
             path: "/admin/influencers",
           },
           {
-            label: "Payments & Escrow",
+            label: "Brand Partners",
+            path: "/admin/brands",
+          },
+          {
+            label: "Campaign Oversight",
+            path: "/admin/campaigns",
+          },
+          {
+            label: "Dispute & Collabs",
+            path: "/admin/collaborations",
+          },
+          {
+            label: "Financial Center",
             path: "/admin/payments",
           },
+        ],
+      },
+      {
+        title: "Administration",
+        items: [
           {
             label: "System Settings",
             path: "/admin/settings",
@@ -148,38 +167,35 @@ const ROLE_CONFIGS = {
   },
 };
 
-// Map navigation items to icons with clean, modern Ant Design icons
 const getItemIcon = (path) => {
   const iconMap = {
-    // Influencer routes
     "/influencer": <DashboardOutlined className="text-[17px]" />,
-    "/influencer/explore": <CompassOutlined className="text-[17px]" />,
-    "/influencer/collaborations": <TeamOutlined className="text-[17px]" />,
+    "/influencer/campaigns": <CompassOutlined className="text-[17px]" />,
     "/influencer/applications": <FileTextOutlined className="text-[17px]" />,
-    "/influencer/earnings": <WalletOutlined className="text-[17px]" />,
+    "/influencer/collaborations": <TeamOutlined className="text-[17px]" />,
+    "/influencer/payments": <WalletOutlined className="text-[17px]" />,
     "/influencer/profile": <IdcardOutlined className="text-[17px]" />,
     "/influencer/settings": <SettingOutlined className="text-[17px]" />,
 
-    // Brand routes
     "/brand": <DashboardOutlined className="text-[17px]" />,
-    "/brand/create-campaign": <PlusCircleOutlined className="text-[17px]" />,
-    "/brand/my-campaigns": (
+    "/brand/influencers": <CompassOutlined className="text-[17px]" />,
+    "/brand/my-campaign": (
       <FundProjectionScreenOutlined className="text-[17px]" />
     ),
+    "/brand/create-campaign": <PlusCircleOutlined className="text-[17px]" />,
     "/brand/applications": <FileTextOutlined className="text-[17px]" />,
     "/brand/collaborations": <TeamOutlined className="text-[17px]" />,
-    "/brand/influencers": <UsergroupAddOutlined className="text-[17px]" />,
     "/brand/payments": <WalletOutlined className="text-[17px]" />,
-    "/brand/profile": <IdcardOutlined className="text-[17px]" />,
+    "/brand/profile": <ShopOutlined className="text-[17px]" />,
     "/brand/settings": <SettingOutlined className="text-[17px]" />,
 
-    // Admin routes
     "/admin": <DashboardOutlined className="text-[17px]" />,
+    "/admin/influencers": <TeamOutlined className="text-[17px]" />,
+    "/admin/brands": <ShopOutlined className="text-[17px]" />,
     "/admin/campaigns": (
       <FundProjectionScreenOutlined className="text-[17px]" />
     ),
-    "/admin/brands": <ShopOutlined className="text-[17px]" />,
-    "/admin/influencers": <TeamOutlined className="text-[17px]" />,
+    "/admin/collaborations": <UsergroupAddOutlined className="text-[17px]" />,
     "/admin/payments": <WalletOutlined className="text-[17px]" />,
     "/admin/settings": <SettingOutlined className="text-[17px]" />,
   };
@@ -211,7 +227,7 @@ const Sidebar = () => {
             src="/icon.png"
             alt="MADOSE Media"
             className={`${
-              collapsed ? "h-8 max-w-[44px] object-contain" : "h-20 "
+              collapsed ? "h-7 max-w-[40px] object-contain" : "h-18 "
             } w-full transition-all duration-200 group-hover:scale-[1.02]`}
           />
         </div>

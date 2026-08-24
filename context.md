@@ -7,8 +7,8 @@ An end-to-end influencer marketing and brand collaboration platform connecting v
 ## 📌 Executive Summary & Architecture
 
 The **Influencer DD-Platform** provides a streamlined marketplace where:
-- **Brands** can create targeted marketing campaigns, discover creators, review applicant pitches, manage deliverables, specify finalized payout prices in completion modals, and release escrow payments.
-- **Influencers** can explore active brand briefs, submit proposals with custom pricing/deliverables, upload live submission proof links, track verification status, and manage earnings.
+- **Brands** can create targeted marketing campaigns, discover creators, review applicant pitches (with rejection reason feedback and budget controls), manage deliverables in interactive Social Walls, specify finalized payout prices in completion modals, and release escrow payments.
+- **Influencers** can explore active brand briefs, submit proposals with custom pricing within budget ranges, upload live video/reel submission proof links, track verification status, and manage earnings.
 - **Admins** maintain platform integrity, oversee disputes, verify influencer profiles, and inspect analytical metrics.
 
 ```
@@ -17,10 +17,10 @@ The **Influencer DD-Platform** provides a streamlined marketplace where:
                   │   Vite • Tailwind CSS • Ant Design • Zustand     │
                   └───────────────▲───────────────────▲──────────────┘
                                   │                   │
-                               HTTP/REST API      Auth / JWT
+                                HTTP/REST API      Auth / JWT
                                   │                   │
                   ┌───────────────▼───────────────────▼──────────────┐
-                  │              Backend-JS (Node.js/Express)        │
+                  │              Backend (Node.js/Express)           │
                   │   Express.js • Mongoose • JWT • Cloudinary       │
                   └─────────────────────────┬────────────────────────┘
                                             │
@@ -37,11 +37,13 @@ The **Influencer DD-Platform** provides a streamlined marketplace where:
 - **Core**: React 19, JavaScript (ES6+), React Router 7
 - **Styling**: Tailwind CSS, PostCSS, Vanilla CSS
 - **Component UI & Icons**: Ant Design (`antd`), `@ant-design/icons`
+- **Interactive Social Wall**: Embedded video players (YouTube Shorts/Videos, Instagram Reels/Posts, web links with responsive splashscreens)
+- **Charts & Visualizations**: Recharts (`AreaChart`, `BarChart`, `ResponsiveContainer`)
 - **State Management**: Zustand (`useAuthStore`)
 - **API Client**: Axios (with HTTP-only cookies and credentials support)
 - **Tooling**: Vite, Rollup/Rolldown
 
-### Backend (`/backend-js`)
+### Backend (`/backend`)
 - **Runtime**: Node.js (ES Modules)
 - **Framework**: Express.js 5
 - **Database & ODM**: MongoDB with Mongoose
@@ -54,8 +56,8 @@ The **Influencer DD-Platform** provides a streamlined marketplace where:
 ## 📁 Repository Directory Structure
 
 ```
-Influencer DD-platform/
-├── backend-js/
+influencer-platform/
+├── backend/
 │   ├── src/
 │   │   ├── controllers/            # Business logic handlers
 │   │   │   ├── brand.controller.js
@@ -100,7 +102,8 @@ Influencer DD-platform/
 │   │   │   ├── collaborations/
 │   │   │   │   └── CompleteCollaborationModal.jsx  # Final price & completion modal
 │   │   │   ├── Navbar.jsx
-│   │   │   └── Sidebar.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   └── SocialWall.jsx                      # Interactive social wall & embed player
 │   │   ├── pages/                  # Route views
 │   │   │   ├── admin/              # Admin dashboard & management views
 │   │   │   ├── auth/               # Login, Register, Password Reset
@@ -167,7 +170,7 @@ Influencer DD-platform/
 - `bio`: String
 - `category`: Array of Strings (e.g. `["Tech", "Fitness", "Beauty"]`)
 - `location`, `languages`: Strings / Arrays
-- `socialPlatforms`: Detailed follower counts & engagement rates for **Instagram**, **YouTube**, **TikTok**, **X (Twitter)**, **Facebook**
+- `socialPlatforms`: Follower counts & engagement rates for **Instagram**, **YouTube**, **TikTok**, **X (Twitter)**, **Facebook**
 - `pricing`: `{ post: Number, reel: Number, story: Number }`
 - `verification`: Enum `["unverified", "pending", "verified"]`
 - `work`: Array of portfolio samples `{ title, url, engagement }`
@@ -189,9 +192,9 @@ Influencer DD-platform/
 - `influencerId`: Ref `Users` (required)
 - `message`, `pitch`: Strings
 - `proposedDeliverables`: String
-- `proposedPrice`: Number
-- `portfolioSampleUrl`: String
+- `proposedPrice`: Number (strictly validated within campaign's `min` and `max` budget)
 - `status`: Enum `["pending", "shortlisted", "accepted", "rejected", "withdrawn"]`
+- `rejectionReason`: String (optional feedback supplied by brand when rejecting proposal)
 - `appliedAt`: Date
 
 ### 6. `Collaboration` (`collaboration.model.js`)
@@ -210,10 +213,23 @@ Influencer DD-platform/
 
 ### 7. `InfluencerTask` (`influencerTask.model.js`)
 - `campaignId`, `influencerId`, `collaborationId`: References
-- `title`, `deliverableType`: Strings
+- `title`, `deliverableType`, `platform`: Strings
 - `submissions`: Array of `{ platform, url, submittedAt, notes }`
 - `status`: Enum `["pending", "in_progress", "submitted", "approved", "revision_requested", "rejected", "completed"]`
 - `feedback`: String (review feedback from brand)
+
+---
+
+## 🎨 Social Wall Integration & Features
+
+The platform includes a reusable, responsive **Social Wall** (`SocialWall.jsx`) with support for:
+- **YouTube**: Automatic embed parsing for regular watch URLs (`/watch?v=`), short links (`youtu.be/`), and YouTube Shorts (`/shorts/`). Direct video playback in modal and responsive thumbnail splashscreens.
+- **Instagram**: Splashscreen badges and direct link inspection for Instagram Reels (`/reel/`) and Posts (`/p/`).
+- **Brand Portals Integration**:
+  - **Collaboration Details (`CollaborationDetails.jsx`)**: Displays an interactive deliverables showcase and in-card live preview (`SocialEmbedCard`) for every submitted task.
+  - **Campaigns Modal (`Campaigns.jsx`)**: Automatically aggregates all creator submissions for the active campaign.
+  - **Collaborations Page (`Collaborations.jsx`)**: Dedicated "Social Wall" view mode alongside Grid and List views.
+  - **Brand Dashboard (`Dashboard.jsx`)**: Live deliverable feed highlighting latest creator work.
 
 ---
 
@@ -221,11 +237,12 @@ Influencer DD-platform/
 
 ```mermaid
 graph TD
-    A[Brand Creates Campaign] --> B[Influencers Submit Applications]
-    B --> C[Brand Accepts Application]
-    C --> D[Collaboration Created: Status = Active, Payment = In Escrow]
+    A[Brand Creates Campaign with Budget Range] --> B[Influencers Submit Applications with Price in Range]
+    B --> C{Brand Reviews Application}
+    C -->|Reject| C1[Brand Provides Rejection Reason -> Status: Rejected]
+    C -->|Accept| D[Collaboration Created: Status = Active, Payment = In Escrow]
     D --> E[Influencer Uploads Deliverable Submission Links]
-    E --> F[Brand Reviews Task: Approve / Request Revision / Reject]
+    E --> F[Brand Reviews Deliverables on Social Wall: Approve / Request Revision / Reject]
     F -->|All Deliverables Approved| G[Brand Clicks 'Complete & Specify Final Price']
     G --> H[Modal Opens: Sets Final Price + Optional Notes & Bonus]
     H --> I[Collaboration Status = Completed with Final Amount]
@@ -252,10 +269,11 @@ graph TD
 | GET | `/api/v1/campaign/active` | List active campaigns |
 | POST | `/api/v1/campaign/create` | Brand creates a new campaign |
 | GET | `/api/v1/campaign/my-campaigns` | Brand retrieves own campaigns |
+| GET | `/api/v1/campaign/brand/applications` | Brand retrieves all applications across campaigns |
 | GET | `/api/v1/campaign/my-applications`| Influencer retrieves submitted applications |
 | GET | `/api/v1/campaign/:id` | Get campaign details |
-| POST | `/api/v1/campaign/:id/apply` | Influencer applies to campaign |
-| PATCH | `/api/v1/campaign/application/:appId/status` | Update application status (`accepted`, `rejected`, etc.) |
+| POST | `/api/v1/campaign/:id/apply` | Influencer applies to campaign (validates price in budget range) |
+| PATCH | `/api/v1/campaign/application/:appId/status` | Update application status (`accepted`, `rejected` with `rejectionReason`) |
 
 ### Collaborations (`/api/v1/collaborations`)
 | Method | Endpoint | Description |
@@ -271,15 +289,17 @@ graph TD
 ### Influencer Tasks (`/api/v1/influencer-tasks`)
 | Method | Endpoint | Description |
 |---|---|---|
+| GET | `/api/v1/influencer-tasks` | Get all influencer tasks (filterable by `campaignId` or `collaborationId`) |
 | GET | `/api/v1/influencer-tasks/collaboration/:collabId` | Get all deliverable tasks for a deal |
-| POST | `/api/v1/influencer-tasks/:id/submit` | Influencer submits deliverable proof URLs |
+| POST | `/api/v1/influencer-tasks` | Create deliverable task |
+| PATCH | `/api/v1/influencer-tasks/:id/submit` | Influencer submits deliverable proof URLs |
 | PATCH | `/api/v1/influencer-tasks/:id/review` | Brand approves or requests revision on task |
 
 ---
 
 ## 🔐 Default Demo Accounts & Seed Credentials
 
-To reseed the database at any time, run `npm run seed` in `/backend-js`.
+To reseed the database at any time, run `npm run seed` in `/backend`.
 
 | Role | Email | Password | Details |
 |---|---|---|---|
@@ -302,7 +322,7 @@ To reseed the database at any time, run `npm run seed` in `/backend-js`.
 
 ### 1. Backend Setup
 ```bash
-cd backend-js
+cd backend
 npm install
 npm run seed     # Seeds initial accounts, campaigns, and collaborations
 npm run dev      # Starts server on http://localhost:3000

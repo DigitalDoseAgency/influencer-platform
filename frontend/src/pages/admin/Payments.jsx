@@ -70,21 +70,6 @@ const PLATFORM_CONFIG = {
     label: "YouTube",
     bg: "bg-red-50 text-red-700 border-red-200/80",
   },
-  tiktok: {
-    icon: "🎵",
-    label: "TikTok",
-    bg: "bg-slate-100 text-slate-800 border-slate-300",
-  },
-  "x (twitter)": {
-    icon: "🐦",
-    label: "X",
-    bg: "bg-sky-50 text-sky-700 border-sky-200/80",
-  },
-  twitter: {
-    icon: "🐦",
-    label: "X",
-    bg: "bg-sky-50 text-sky-700 border-sky-200/80",
-  },
   facebook: {
     icon: "👥",
     label: "Facebook",

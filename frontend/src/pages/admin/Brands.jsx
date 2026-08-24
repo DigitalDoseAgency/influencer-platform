@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { Link } from "react-router";
 import axios from "axios";
 import { API_PATHS } from "@utils/config";
-import { Modal, Tag, Tooltip } from "antd";
+import { Tag, Tooltip } from "antd";
 import {
   ShopOutlined,
   ThunderboltOutlined,
@@ -25,23 +26,10 @@ import {
   CheckOutlined,
   InstagramOutlined,
   YoutubeOutlined,
-  TwitterOutlined,
   FacebookOutlined,
   RiseOutlined,
   CloseOutlined,
 } from "@ant-design/icons";
-
-// TikTok Icon SVG Component
-const TikTokIcon = ({ className = "text-[12px]" }) => (
-  <svg
-    className={`inline-block fill-current ${className}`}
-    width="1em"
-    height="1em"
-    viewBox="0 0 24 24"
-  >
-    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 3 15.68 6.34 6.34 0 0 0 9.35 22a6.33 6.33 0 0 0 6.33-6.33V9.05a8.16 8.16 0 0 0 4.91 1.64V7.24a4.88 4.88 0 0 1-1-.55z" />
-  </svg>
-);
 
 // Platform icons configuration
 const getPlatformConfig = (platform = "") => {
@@ -58,20 +46,6 @@ const getPlatformConfig = (platform = "") => {
       icon: <YoutubeOutlined className="text-red-600" />,
       label: "YouTube",
       bg: "bg-red-50 text-red-700 border-red-200/80",
-    };
-  }
-  if (key.includes("tiktok")) {
-    return {
-      icon: <TikTokIcon className="text-slate-800" />,
-      label: "TikTok",
-      bg: "bg-slate-100 text-slate-800 border-slate-300",
-    };
-  }
-  if (key.includes("twitter") || key === "x" || key.includes("x (twitter)")) {
-    return {
-      icon: <TwitterOutlined className="text-sky-600" />,
-      label: "X",
-      bg: "bg-sky-50 text-sky-700 border-sky-200/80",
     };
   }
   if (key.includes("facebook") || key.includes("fb")) {
@@ -118,10 +92,6 @@ export default function AdminBrands() {
   // Search & Filter State
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-
-  // Selected Brand for Pop-up Modal State
-  const [selectedBrand, setSelectedBrand] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Fetch all brands & campaigns from backend
   const fetchBrands = async () => {
@@ -203,44 +173,13 @@ export default function AdminBrands() {
       (b) => (b.status || "").toLowerCase() === "pending",
     ).length;
 
-    const totalVolume = brands.reduce(
+    const totalAllocatedBudget = brands.reduce(
       (sum, b) => sum + (Number(b.totalBudgetSpent) || 0),
       0,
     );
 
-    return { total, active, totalCampaigns, pending, totalVolume };
-  }, [brands]);
-
-  // Open Pop-up Modal
-  const handleOpenDetails = (brand) => {
-    // Merge live campaigns if available
-    const brandId = brand._id || brand.id;
-    const relatedCampaigns = campaignsList.filter((c) => {
-      const cBrandId = c.brandId?._id || c.brandId?.id || c.brandId;
-      return (
-        cBrandId === brandId ||
-        (c.brandId?.name &&
-          c.brandId.name === (brand.companyName || brand.name))
-      );
-    });
-
-    const enriched = {
-      ...brand,
-      campaigns:
-        relatedCampaigns.length > 0
-          ? relatedCampaigns.map((c) => ({
-              id: c._id || c.id,
-              title: c.name || c.title || "Campaign",
-              budget: Number(c.budget?.max) || Number(c.budget) || 0,
-              platforms: c.platforms || [],
-              status: c.status || "active",
-            }))
-          : brand.campaigns || [],
-    };
-
-    setSelectedBrand(enriched);
-    setIsModalOpen(true);
-  };
+    return { total, active, totalCampaigns, pending, totalAllocatedBudget };
+  }, [brands, campaignsList]);
 
   // Helper: Status badge
   const renderStatusBadge = (status) => {
@@ -591,16 +530,16 @@ export default function AdminBrands() {
                       {renderStatusBadge(brand.status)}
                     </td>
 
-                    {/* Column 6: Action (Opens Pop-up Modal) */}
+                    {/* Column 6: Action (Link to Full Details Page) */}
                     <td className="py-4 px-4 align-top text-right">
-                      <button
-                        onClick={() => handleOpenDetails(brand)}
-                        className="px-3 py-1.5 bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 font-bold text-xs rounded-xl border border-slate-200/80 hover:border-rose-200 transition cursor-pointer inline-flex items-center gap-1.5 shadow-2xs active:scale-95"
-                        title="View Brand Profile Pop-up"
+                      <Link
+                        to={`/admin/brands/${brandId}`}
+                        className="px-3.5 py-1.5 bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 font-bold text-xs rounded-xl border border-slate-200/80 hover:border-rose-200 transition inline-flex items-center gap-1.5 shadow-2xs active:scale-95"
+                        title="View Full Brand Details Page"
                       >
                         <EyeOutlined className="text-xs" />
                         <span>Details</span>
-                      </button>
+                      </Link>
                     </td>
                   </tr>
                 );
@@ -628,217 +567,6 @@ export default function AdminBrands() {
           </div>
         </div>
       )}
-
-      {/* ========================================================================= */}
-      {/* BRAND DETAILS POP-UP MODAL (PROPER POP-UP WITH RICH BRAND PROFILE) */}
-      {/* ========================================================================= */}
-      <Modal
-        title={null}
-        open={isModalOpen}
-        onCancel={() => setIsModalOpen(false)}
-        footer={null}
-        width={720}
-        centered
-        className="rounded-3xl overflow-hidden p-0"
-      >
-        {selectedBrand && (
-          <div className="aos-zoom-in p-6 space-y-6">
-            {/* Modal Top Header with Brand Avatar & Verification */}
-            <div className="flex items-start justify-between border-b border-slate-100 pb-5">
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center font-black text-xl text-slate-800 shadow-sm shrink-0 ring-2 ring-rose-100">
-                  {selectedBrand.profileImage || selectedBrand.Image ? (
-                    <img
-                      src={selectedBrand.profileImage || selectedBrand.Image}
-                      alt={selectedBrand.companyName || selectedBrand.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <ShopOutlined className="text-3xl text-rose-500" />
-                  )}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-md border border-rose-200/80">
-                      {selectedBrand.industry || "Enterprise Brand Partner"}
-                    </span>
-                    {renderStatusBadge(selectedBrand.status)}
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1">
-                    {selectedBrand.companyName || selectedBrand.name}
-                  </h2>
-                  <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-2">
-                    <span>
-                      Member since {formatDate(selectedBrand.createdAt)}
-                    </span>
-                    <span>•</span>
-                    <span className="text-emerald-600 font-bold flex items-center gap-1">
-                      <SafetyCertificateOutlined /> Verified Enterprise
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                title="Close"
-              >
-                <CloseOutlined className="text-base" />
-              </button>
-            </div>
-
-            {/* 3 Executive Stat Tiles in Pop-up */}
-            <div className="grid grid-cols-3 gap-3">
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80 text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Campaigns Created
-                </span>
-                <div className="text-xl font-black text-slate-900 mt-1">
-                  {selectedBrand.campaignsCount ||
-                    (selectedBrand.campaigns
-                      ? selectedBrand.campaigns.length
-                      : 0)}
-                </div>
-              </div>
-
-              <div className="bg-rose-50/50 p-4 rounded-xl border border-rose-100 text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 block">
-                  Active Deals
-                </span>
-                <div className="text-xl font-black text-rose-700 mt-1">
-                  {selectedBrand.activeCollaborations !== undefined
-                    ? selectedBrand.activeCollaborations
-                    : 2}
-                </div>
-              </div>
-
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80 text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Total Sponsored
-                </span>
-                <div className="text-xl font-black text-emerald-600 mt-1">
-                  {formatCurrency(selectedBrand.totalBudgetSpent || 5000)}
-                </div>
-              </div>
-            </div>
-
-            {/* Company Overview Card */}
-            {selectedBrand.description && (
-              <div className="space-y-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                  <FileTextOutlined className="text-rose-600" />
-                  <span>Company Mission & Overview</span>
-                </h4>
-                <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/70 font-medium">
-                  {selectedBrand.description}
-                </p>
-              </div>
-            )}
-
-            {/* Contact & Corporate Headquarters Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Representative Card */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                  <UserOutlined className="text-rose-600" />
-                  <span>Official Contact Representative</span>
-                </div>
-                <div className="font-extrabold text-sm text-slate-900">
-                  {selectedBrand.name || "Brand Representative"}
-                </div>
-                {selectedBrand.contactPhone && (
-                  <div className="text-xs text-slate-500 flex items-center gap-1.5">
-                    <PhoneOutlined className="text-slate-400" />
-                    <span>{selectedBrand.contactPhone}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Headquarters Location & Web Card */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                  <EnvironmentOutlined className="text-rose-600" />
-                  <span>Corporate Location</span>
-                </div>
-                <div className="font-extrabold text-sm text-slate-900">
-                  {selectedBrand.location || "Global Enterprise"}
-                </div>
-                {selectedBrand.website && (
-                  <div className="text-xs text-rose-600 font-semibold flex items-center gap-1.5">
-                    <GlobalOutlined />
-                    <a
-                      href={selectedBrand.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:underline"
-                    >
-                      {selectedBrand.website}
-                    </a>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Sponsored Marketing Campaigns Portfolio in Pop-up */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                  <FundProjectionScreenOutlined className="text-blue-600" />
-                  <span>Sponsored Campaigns Portfolio</span>
-                </h4>
-                <span className="text-[11px] font-bold text-slate-500">
-                  {(selectedBrand.campaigns || []).length} Campaigns Active
-                </span>
-              </div>
-
-              {(selectedBrand.campaigns || []).length === 0 ? (
-                <div className="p-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-slate-200 text-xs">
-                  No campaigns published by this brand yet.
-                </div>
-              ) : (
-                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                  {(selectedBrand.campaigns || []).map((camp, ci) => (
-                    <div
-                      key={ci}
-                      className="p-3.5 rounded-xl bg-slate-50 hover:bg-rose-50/30 border border-slate-200 flex items-center justify-between transition gap-3"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-slate-900 text-xs truncate">
-                          {camp.title || camp.name || "Brand Campaign"}
-                        </div>
-                        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                          {(camp.platforms || []).map((p, pi) => {
-                            const pConf = getPlatformConfig(p);
-                            return (
-                              <span
-                                key={pi}
-                                className={`text-[10px] px-1.5 py-0.5 rounded font-semibold border flex items-center gap-1 ${pConf.bg}`}
-                              >
-                                <span>{pConf.icon}</span>
-                                <span>{pConf.label}</span>
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        <div className="font-black text-slate-900 text-xs">
-                          {formatCurrency(camp.budget)}
-                        </div>
-                        <span className="text-[10px] font-extrabold uppercase text-emerald-600">
-                          {camp.status || "Active"}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </Modal>
     </div>
   );
 }

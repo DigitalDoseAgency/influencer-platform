@@ -136,7 +136,7 @@ export default function Disclosure() {
             <div className="space-y-2 text-slate-600">
               <p><strong>YouTube:</strong> Enable the “Includes paid promotion” checkbox in YouTube Studio and provide clear verbal/visual disclosure in the video.</p>
               <p><strong>Instagram:</strong> Tag the brand partner using the official “Paid Partnership” branded content tool on Reels, Stories, and Feed posts.</p>
-              <p><strong>TikTok:</strong> Turn on the “Branded content” toggle and display the clear #Ad indicator in the video description.</p>
+              <p><strong>Facebook & LinkedIn:</strong> Use official branded partnership tags or include clear disclosure tags like #Ad, #Sponsored, or #Partner at the beginning of the caption.</p>
             </div>
           </section>
 
